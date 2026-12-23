@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ЁЛКИ-ГОНКИ — Голосовые гонки</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #070b16;
+      --panel: #11182b;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 16px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select {
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: #0b1222;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+    button {
+      background: var(--accent);
+      color: #04101c;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: #1e293b; color: var(--text); border: 1px solid rgba(255,255,255,.18); }
+    button.danger { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #1e293b; }
+    .badge.ok { background: rgba(34,197,94,.2); color: #86efac; }
+    .badge.warn { background: rgba(245,158,11,.2); color: #fde68a; }
+    .badge.err { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .qr-box { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .qr-box img, .qr-box canvas { background: #fff; padding: 6px; border-radius: 8px; }
+
+    /* Предпросмотр фонов */
+    .bg-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 10px 0; }
+    .bg-chip {
+      position: relative;
+      height: 54px;
+      border-radius: 10px;
+      border: 2px solid rgba(255,255,255,.15);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,.8);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+    .bg-chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.35); }
+
+    /* Экран гостей */
+    .guest-screen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 36px;
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .guest-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4,8,18,.58) 0%, rgba(4,8,18,.42) 50%, rgba(4,8,18,.72) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .guest-content { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+    .track { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; overflow-y: auto; max-height: 60vh; padding-right: 4px; }
+    .lane {
+      position: relative;
+      height: 46px;
+      min-height: 46px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.55);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,.16);
+      overflow: hidden;
+    }
+    .car {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #04101c;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: left .18s linear;
+      box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    }
+    .timer-pill {
+      font-size: 26px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.75);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      min-width: 96px;
+      text-align: center;
+    }
+    .meter { height: 22px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; }
+    .meter > div { height: 100%; width: 0%; background: var(--accent); transition: width .10s ease; }
+    .podium { display: flex; gap: 16px; justify-content: center; align-items: flex-end; margin: 16px 0; }
+    .place { background: rgba(15,23,42,.82); backdrop-filter: blur(6px); border-radius: 14px; padding: 16px 24px; text-align: center; min-width: 180px; border: 1px solid rgba(255,255,255,.16); }
+    .place.p1 { height: 170px; border: 2px solid gold; }
+    .place.p2 { height: 135px; }
+    .place.p3 { height: 110px; }
+
+    /* Мобильный индикатор голоса */
+    .voice-ring {
+      width: 136px;
+      height: 136px;
+      margin: 16px auto;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      background: rgba(56,189,248,.1);
+      transition: transform .08s ease, box-shadow .08s ease, border-color .15s ease;
+    }
+    .voice-ring.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 28px var(--accent);
+    }
+    .voice-ring span { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <!-- 1. ОПЕРАТОР -->
+  <div id="view-operator" class="wrap hidden">
+    <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+      <div>
+        <h1 id="op-title">ЁЛКИ-ГОНКИ</h1>
+        <div class="row">
+          <span id="cloud-badge" class="badge warn">Локальный режим</span>
+          <span id="https-badge" class="badge warn">Проверка HTTPS...</span>
+          <span id="count-badge" class="badge">Игроков: 0 / 200</span>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn-open-screen">Открыть чистый экран</button>
+        <button id="btn-open-player" class="secondary">Открыть экран игрока</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Управление гонкой и таймером -->
+      <div class="card">
+        <h3>Управление гонкой</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="room-input" placeholder="Код комнаты" style="width:120px;" />
+          <button id="btn-apply-room" class="secondary">Применить</button>
+          <button id="btn-start">СТАРТ (3-2-1)</button>
+          <button id="btn-stop" class="danger">Стоп</button>
+          <button id="btn-reset" class="secondary">Сброс</button>
+          <button id="btn-bots" class="secondary">+ Боты</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <label style="width:100%;">
+            Длительность гонки: <b id="dur-val">30</b> сек
+            <input id="dur-input" type="range" min="15" max="90" step="5" value="30" style="width:100%; margin-top:4px;" />
+          </label>
+          <div class="row">
+            <button class="secondary dur-preset" data-sec="20">20 сек</button>
+            <button class="secondary dur-preset" data-sec="30">30 сек</button>
+            <button class="secondary dur-preset" data-sec="60">60 сек</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <label>Чувствительность: <span id="sens-val">1.2</span>
+            <input id="sens-input" type="range" min="0.5" max="2.5" step="0.1" value="1.2" />
+          </label>
+          <label>Лимит трассы:
+            <select id="top-limit">
+              <option value="10">Топ-10</option>
+              <option value="15" selected>Топ-15</option>
+              <option value="20">Топ-20</option>
+              <option value="30">Топ-30</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px; justify-content:space-between;">
+          <div id="countdown" style="font-size:36px; font-weight:900; color:var(--accent);"></div>
+          <div id="op-timer" class="timer-pill">00:30</div>
+        </div>
+      </div>
+
+      <!-- Фоновая картинка и оформление события -->
+      <div class="card">
+        <h3>Фон и оформление события</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="theme-select" style="flex:1;">
+            <option value="ny">Новогодние Ёлки-Гонки</option>
+            <option value="corp">Корпоратив / Премиум</option>
+            <option value="neon">Неоновая вечеринка / Диско</option>
+            <option value="sport">Спортивный турнир / Драйв</option>
+            <option value="wedding">Свадьба / Романтика</option>
+          </select>
+          <input id="accent-input" type="color" value="#38bdf8" title="Акцентный цвет" />
+        </div>
+
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">Быстрые праздничные фоны:</div>
+        <div id="bg-presets" class="bg-presets"></div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <input id="bg-url-input" placeholder="Своя ссылка на картинку (https://...)" style="flex:1;" />
+          <button id="btn-apply-bg" class="secondary">Применить</button>
+          <button id="btn-clear-bg" class="secondary">Сброс</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <label class="badge" style="cursor:pointer;">
+            📁 Загрузить фон с ПК
+            <input id="bg-file-input" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <span id="bg-note" style="font-size:11px; color:var(--muted);">Локальное фото сохраняется на экране этого ПК</span>
+        </div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <input id="brand-title" placeholder="Название события" style="flex:1;" />
+          <input id="brand-slogan" placeholder="Слоган" style="flex:1;" />
+        </div>
+        <input id="brand-logo" placeholder="URL логотипа (опционально)" style="width:100%;" />
+      </div>
+
+      <!-- База движущихся предметов + QR -->
+      <div class="card">
+        <h3>Движущиеся предметы (болиды)</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="sprite-select" style="flex:1;"></select>
+          <label style="font-size:12px;">
+            <input id="sprite-random" type="checkbox" checked /> Случайные из базы
+          </label>
+        </div>
+        <div id="sprite-preview" class="row" style="font-size:24px; margin-bottom:14px;"></div>
+
+        <h3>QR-код и проверка подключения</h3>
+        <div class="row">
+          <button id="btn-copy-link" class="secondary">Копировать ссылку</button>
+          <button id="btn-test-conn" class="secondary">Тест подключения</button>
+        </div>
+        <div class="qr-box">
+          <div id="qr-target"></div>
+          <div id="conn-log" style="font-size:13px; color:var(--muted); max-width:240px; word-break:break-word;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ЧИСТЫЙ ЭКРАН ДЛЯ ГОСТЕЙ -->
+  <div id="view-screen" class="guest-screen hidden">
+    <div class="guest-overlay"></div>
+    <div class="guest-content">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <img id="screen-logo" src="" alt="" style="height:52px; display:none; border-radius:8px;" />
+          <div>
+            <h1 id="screen-title" style="font-size:38px; text-shadow:0 2px 10px rgba(0,0,0,.6);">ЁЛКИ-ГОНКИ</h1>
+            <div id="screen-slogan" style="color:#e2e8f0; text-shadow:0 1px 6px rgba(0,0,0,.7);">Кричи в телефон — болид летит к финишу!</div>
+          </div>
+        </div>
+        <div class="row">
+          <div id="screen-timer" class="timer-pill">00:30</div>
+          <div id="screen-status" class="badge">Лобби • Комната <span id="screen-room"></span></div>
+        </div>
+      </div>
+
+      <div id="screen-track" class="track"></div>
+      <div id="screen-podium" class="podium hidden"></div>
+
+      <div>
+        <div style="font-size:13px; color:#e2e8f0; margin-bottom:6px; text-shadow:0 1px 4px rgba(0,0,0,.8);">Громкость зала</div>
+        <div class="meter"><div id="crowd-bar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ЭКРАН ИГРОКА (ТОЛЬКО ГОЛОС / КРИК) -->
+  <div id="view-player" class="wrap hidden" style="max-width:480px; padding-top:28px;">
+    <div class="card" style="text-align:center;">
+      <h2 id="player-title">ЁЛКИ-ГОНКИ</h2>
+      <p id="player-hint" style="color:var(--muted); font-size:14px;">
+        Управление только голосом: введите имя, включите микрофон и кричите, когда начнётся гонка!
+      </p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <input id="player-name" placeholder="Ваше имя или номер стола" style="flex:1;" maxlength="24" />
+        <button id="btn-join">Войти и включить микрофон</button>
+      </div>
+
+      <div id="mic-status" class="badge warn" style="display:inline-block; margin-bottom:8px;">
+        Микрофон ещё не включён
+      </div>
+
+      <div id="voice-ring" class="voice-ring">
+        🎤
+        <span id="voice-label">Тихо</span>
+      </div>
+
+      <div class="meter"><div id="my-bar"></div></div>
+      <div id="player-progress" style="margin-top:12px; font-size:15px; font-weight:700; color:var(--text);">
+        Прогресс: 0% • Ожидание старта
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === ВСТАВЬТЕ ВАШИ КЛЮЧИ FIREBASE REALTIME DATABASE НИЖЕ ===
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const MAX_PLAYERS = 200;
+    const THROTTLE_MS = 280;
+    const MIC_THRESHOLD = 0.14;
+
+    // База праздничных фонов (встроенные градиенты + готовые темы)
+    const BG_PRESETS = [
+      { id: "ny-night",   name: "Зимняя ночь",   css: "radial-gradient(circle at 20% 20%, #1d4ed8 0%, #0b1936 45%, #040914 100%)" },
+      { id: "ny-gold",    name: "Золотой год",   css: "radial-gradient(circle at 80% 20%, #b45309 0%, #291808 55%, #0b0704 100%)" },
+      { id: "disco",      name: "Неон Диско",    css: "linear-gradient(135deg, #4c1d95 0%, #be185d 50%, #0f172a 100%)" },
+      { id: "emerald",    name: "Изумруд",       css: "radial-gradient(circle at 30% 10%, #047857 0%, #06281e 55%, #020c09 100%)" },
+      { id: "wedding",    name: "Романтика",     css: "linear-gradient(160deg, #881337 0%, #4c0519 50%, #1c0b12 100%)" },
+      { id: "stadium",    name: "Арена Драйв",   css: "radial-gradient(circle at 50% 0%, #0369a1 0%, #0f172a 60%, #020617 100%)" }
+    ];
+
+    // База движущихся предметов (болидов)
+    const SPRITE_BASE = [
+      { id: "sled",    icon: "🛷", label: "Сани" },
+      { id: "deer",    icon: "🦌", label: "Олень" },
+      { id: "tree",    icon: "🎄", label: "Ёлка-ракета" },
+      { id: "santa",   icon: "🎅", label: "Дед Мороз" },
+      { id: "snowman", icon: "⛄", label: "Снеговик" },
+      { id: "gift",    icon: "🎁", label: "Подарок" },
+      { id: "f1",      icon: "🏎️", label: "Болид" },
+      { id: "rocket",  icon: "🚀", label: "Ракета" },
+      { id: "moto",    icon: "🏍️", label: "Мотоцикл" },
+      { id: "champ",   icon: "🥂", label: "Бокалы" },
+      { id: "star",    icon: "⭐", label: "Звезда" },
+      { id: "bolt",    icon: "⚡", label: "Молния" }
+    ];
+
+    const THEMES = {
+      ny:      { icon: "🛷", accent: "#38bdf8", bg: "#071324", bgCss: BG_PRESETS[0].css },
+      corp:    { icon: "🏎️", accent: "#eab308", bg: "#14110a", bgCss: BG_PRESETS[1].css },
+      neon:    { icon: "⚡", accent: "#ec4899", bg: "#13071d", bgCss: BG_PRESETS[2].css },
+      sport:   { icon: "🚀", accent: "#22c55e", bg: "#071910", bgCss: BG_PRESETS[5].css },
+      wedding: { icon: "🥂", accent: "#fb7185", bg: "#1d0b12", bgCss: BG_PRESETS[4].css }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode") || "operator";
+    const room = (params.get("room") || "NY2026").toUpperCase();
+
+    const state = {
+      phase: "lobby", // lobby | countdown | racing | finished
+      theme: "ny",
+      accent: "#38bdf8",
+      title: "ЁЛКИ-ГОНКИ",
+      slogan: "Кричи в телефон — болид летит к финишу!",
+      logo: "",
+      bgMode: "preset", // preset | url | local
+      bgValue: BG_PRESETS[0].css,
+      spriteId: "sled",
+      randomSprites: true,
+      raceDuration: 30,
+      timeLeft: 30,
+      raceEndsAt: 0,
+      sensitivity: 1.2,
+      topLimit: 15,
+      players: {}
+    };
+
+    const bc = new BroadcastChannel("elki-gonki-" + room);
+    let db = null;
+    let cloudReady = false;
+    let audioCtx = null;
+    let micInterval = null;
+    let micStream = null;
+    let countdownTimer = null;
+    let raceLoop = null;
+    let myId = null;
+    let lastSent = 0;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+    document.addEventListener("click", unlockAudio, { once: true });
+
+    function beep(freq = 660, dur = 0.14) {
+      if (!audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.value = freq;
+      g.gain.value = 0.08;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    async function initCloud() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) return;
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        await firebase.auth().signInAnonymously();
+        db = firebase.database();
+        cloudReady = true;
+        const badge = document.getElementById("cloud-badge");
+        if (badge) { badge.textContent = "☁️ Облако онлайн"; badge.className = "badge ok"; }
+
+        const roomRef = db.ref("rooms/" + room);
+        roomRef.on("value", (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          if (val.meta) Object.assign(state, val.meta);
+          state.players = val.players || {};
+          renderAll();
+        });
+      } catch (e) {
+        console.warn("Firebase fallback:", e);
+        const badge = document.getElementById("cloud-badge");
+        if (badge) { badge.textContent = "⚠️ Ошибка облака"; badge.className = "badge err"; }
+      }
+    }
+
+    function pushMeta(includeLocalBg = true) {
+      const meta = {
+        phase: state.phase,
+        theme: state.theme,
+        accent: state.accent,
+        title: state.title,
+        slogan: state.slogan,
+        logo: state.logo,
+        bgMode: state.bgMode,
+        bgValue: state.bgMode === "local" && !includeLocalBg ? "" : state.bgValue,
+        spriteId: state.spriteId,
+        randomSprites: state.randomSprites,
+        raceDuration: state.raceDuration,
+        timeLeft: state.timeLeft,
+        raceEndsAt: state.raceEndsAt,
+        sensitivity: state.sensitivity,
+        topLimit: state.topLimit
+      };
+      bc.postMessage({ type: "meta", meta });
+      if (cloudReady) {
+        const cloudMeta = { ...meta };
+        if (cloudMeta.bgMode === "local") {
+          // Не отправляем тяжёлый base64 в Firebase
+          cloudMeta.bgValue = "";
+        }
+        db.ref("rooms/" + room + "/meta").update(cloudMeta);
+      }
+    }
+
+    function pushPlayer(id, player) {
+      bc.postMessage({ type: "player", id, player });
+      if (cloudReady) db.ref("rooms/" + room + "/players/" + id).set(player);
+    }
+
+    function resetPlayers() {
+      state.players = {};
+      bc.postMessage({ type: "reset" });
+      if (cloudReady) db.ref("rooms/" + room + "/players").remove();
+    }
+
+    bc.onmessage = (ev) => {
+      const d = ev.data;
+      if (d.type === "meta") Object.assign(state, d.meta);
+      if (d.type === "player") state.players[d.id] = d.player;
+      if (d.type === "reset") state.players = {};
+      renderAll();
+    };
+
+    function playerUrl() {
+      const u = new URL(location.href);
+      u.searchParams.set("mode", "player");
+      u.searchParams.set("room", room);
+      return u.toString();
+    }
+
+    function screenUrl() {
+      const u = new URL(location.href);
+      u.searchParams.set("mode", "screen");
+      u.searchParams.set("room", room);
+      return u.toString();
+    }
+
+    function renderQR() {
+      const target = document.getElementById("qr-target");
+      if (!target) return;
+      target.innerHTML = "";
+      const url = playerUrl();
+      try {
+        new QRCode(target, { text: url, width: 118, height: 118 });
+      } catch {
+        const img = document.createElement("img");
+        img.width = 118; img.height = 118;
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=118x118&data=" + encodeURIComponent(url);
+        target.appendChild(img);
+      }
+    }
+
+    function getSpriteForPlayer(p, index) {
+      if (p.sprite) return p.sprite;
+      if (state.randomSprites) {
+        return SPRITE_BASE[index % SPRITE_BASE.length].icon;
+      }
+      const found = SPRITE_BASE.find((s) => s.id === state.spriteId);
+      return found ? found.icon : "🛷";
+    }
+
+    function applyThemeAndBackground() {
+      const t = THEMES[state.theme] || THEMES.ny;
+      document.documentElement.style.setProperty("--accent", state.accent || t.accent);
+      document.documentElement.style.setProperty("--bg", t.bg);
+
+      const gs = document.getElementById("view-screen");
+      if (gs) {
+        if (state.bgMode === "url" && state.bgValue) {
+          gs.style.backgroundImage = `url("${state.bgValue}")`;
+        } else if (state.bgMode === "local" && state.bgValue) {
+          gs.style.backgroundImage = `url("${state.bgValue}")`;
+        } else {
+          gs.style.backgroundImage = state.bgValue || t.bgCss;
+        }
+      }
+    }
+
+    function phaseText(phase) {
+      if (phase === "countdown") return "Приготовьтесь! Отсчёт...";
+      if (phase === "racing") return "ГОНКА! КРИЧИТЕ В МИКРОФОН!";
+      if (phase === "finished") return "Финиш! Победитель определён!";
+      return "Лобби • Ожидание старта";
+    }
+
+    function renderAll() {
+      applyThemeAndBackground();
+      const list = Object.entries(state.players || {})
+        .map(([id, p]) => ({ id, ...p }))
+        .sort((a, b) => (b.progress || 0) - (a.progress || 0));
+
+      const countEl = document.getElementById("count-badge");
+      if (countEl) countEl.textContent = `Игроков: ${list.length} / ${MAX_PLAYERS}`;
+
+      const timeStr = fmtTime(state.phase === "racing" ? state.timeLeft : state.raceDuration);
+      const opTimer = document.getElementById("op-timer");
+      if (opTimer) opTimer.textContent = timeStr;
+      const screenTimer = document.getElementById("screen-timer");
+      if (screenTimer) screenTimer.textContent = timeStr;
+
+      // Экран гостей
+      document.getElementById("screen-title").textContent = state.title;
+      document.getElementById("screen-slogan").textContent = state.slogan;
+      document.getElementById("screen-room").textContent = room;
+      const statusEl = document.getElementById("screen-status");
+      if (statusEl) statusEl.textContent = `${phaseText(state.phase)} • Комната ${room}`;
+
+      const logoEl = document.getElementById("screen-logo");
+      if (state.logo) { logoEl.src = state.logo; logoEl.style.display = "block"; }
+      else { logoEl.style.display = "none"; }
+
+      const avgVol = list.length
+        ? Math.min(100, Math.round(list.reduce((s, p) => s + (p.vol || 0), 0) / list.length * 100))
+        : 0;
+      document.getElementById("crowd-bar").style.width = avgVol + "%";
+
+      const track = document.getElementById("screen-track");
+      const top = list.slice(0, state.topLimit);
+      track.innerHTML = top.map((p, idx) => {
+        const pct = Math.min(100, Math.max(0, p.progress || 0));
+        const icon = getSpriteForPlayer(p, idx);
+        return `
+        <div class="lane">
+          <div class="car" style="left:calc(${pct}% * 0.82);">${icon} ${escapeHtml(p.name || "Гость")} ${Math.round(pct)}%</div>
+        </div>`;
+      }).join("");
+
+      const podium = document.getElementById("screen-podium");
+      if (state.phase === "finished" && list.length) {
+        podium.classList.remove("hidden");
+        const [p1, p2, p3] = list;
+        podium.innerHTML = [
+          p2 ? `<div class="place p2"><div>🥈 2 место</div><b>${escapeHtml(p2.name)}</b><div style="font-size:12px;color:#cbd5e1;">${Math.round(p2.progress || 0)}%</div></div>` : "",
+          p1 ? `<div class="place p1"><div>🥇 1 место</div><b>${escapeHtml(p1.name)}</b><div style="font-size:12px;color:#fde047;">${Math.round(p1.progress || 0)}%</div></div>` : "",
+          p3 ? `<div class="place p3"><div>🥉 3 место</div><b>${escapeHtml(p3.name)}</b><div style="font-size:12px;color:#cbd5e1;">${Math.round(p3.progress || 0)}%</div></div>` : ""
+        ].join("");
+      } else {
+        podium.classList.add("hidden");
+      }
+
+      // Экран игрока
+      document.getElementById("player-title").textContent = state.title;
+      if (myId && state.players[myId]) {
+        const pr = Math.round(state.players[myId].progress || 0);
+        document.getElementById("player-progress").textContent = `Прогресс: ${pr}% • ${phaseText(state.phase)}`;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    // Частицы на фоне
+    const fx = document.getElementById("fx");
+    const ctx = fx.getContext("2d");
+    const dots = Array.from({ length: 55 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5, s: 0.001 + Math.random() * 0.003
+    }));
+    (function animFx() {
+      fx.width = innerWidth; fx.height = innerHeight;
+      ctx.clearRect(0, 0, fx.width, fx.height);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      for (const d of dots) {
+        d.y = (d.y + d.s) % 1;
+        ctx.beginPath();
+        ctx.arc(d.x * fx.width, d.y * fx.height, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animFx);
+    })();
+
+    // === РЕЖИМЫ ===
+    if (mode === "screen") {
+      document.getElementById("view-screen").classList.remove("hidden");
+      document.getElementById("view-screen").addEventListener("dblclick", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "f") {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+      });
+    } else if (mode === "player") {
+      document.getElementById("view-player").classList.remove("hidden");
+      const micBadge = document.getElementById("mic-status");
+      const voiceRing = document.getElementById("voice-ring");
+      const voiceLabel = document.getElementById("voice-label");
+
+      if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        document.getElementById("player-hint").textContent =
+          "Для работы микрофона на телефоне откройте игру по защищённой ссылке https://.";
+        micBadge.textContent = "⚠️ Нужен HTTPS для микрофона";
+        micBadge.className = "badge err";
+      }
+
+      function sendVoice(vol) {
+        const pctBar = Math.min(100, Math.round(vol * 100));
+        document.getElementById("my-bar").style.width = pctBar + "%";
+
+        if (vol > MIC_THRESHOLD) {
+          voiceRing.classList.add("active");
+          voiceRing.style.transform = `scale(${1 + Math.min(0.22, vol * 0.25)})`;
+          voiceLabel.textContent = vol > 0.45 ? "ГРОМКО! 🔥" : "КРИЧИ!";
+        } else {
+          voiceRing.classList.remove("active");
+          voiceRing.style.transform = "scale(1)";
+          voiceLabel.textContent = "Тихо";
+        }
+
+        if (!myId || state.phase !== "racing") return;
+        if (vol <= MIC_THRESHOLD) return;
+
+        // Автоподстройка скорости под выбранную длительность гонки (20/30/60 сек)
+        const pace = 30 / Math.max(15, state.raceDuration || 30);
+        const p = state.players[myId] || { name: "Гость", progress: 0, vol: 0 };
+        p.vol = Math.min(1, vol);
+        p.progress = Math.min(100, (p.progress || 0) + vol * 2.2 * state.sensitivity * pace);
+        state.players[myId] = p;
+
+        const now = Date.now();
+        if (now - lastSent >= THROTTLE_MS || p.progress >= 100) {
+          lastSent = now;
+          pushPlayer(myId, p);
+        }
+      }
+
+      async function startMicrophone() {
+        if (micInterval) return true;
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          const ac = new Ctx();
+          if (ac.state === "suspended") await ac.resume();
+          const src = ac.createMediaStreamSource(micStream);
+          const analyser = ac.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+
+          micBadge.textContent = "🎤 Микрофон активен — кричите!";
+          micBadge.className = "badge ok";
+
+          micInterval = setInterval(() => {
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a, b) => a + b, 0) / data.length / 255;
+            sendVoice(avg);
+          }, 120);
+          return true;
+        } catch (err) {
+          micBadge.textContent = "❌ Нет доступа к микрофону. Разрешите его в браузере.";
+          micBadge.className = "badge err";
+          return false;
+        }
+      }
+
+      document.getElementById("btn-join").onclick = async () => {
+        unlockAudio();
+        const name = (document.getElementById("player-name").value || "Гость").trim().slice(0, 24);
+        if (!myId && Object.keys(state.players).length >= MAX_PLAYERS) {
+          alert("Достигнут лимит 200 игроков");
+          return;
+        }
+        if (!myId) myId = "p_" + Math.random().toString(36).slice(2, 9);
+        const spriteIcon = state.randomSprites
+          ? SPRITE_BASE[Math.floor(Math.random() * SPRITE_BASE.length)].icon
+          : (SPRITE_BASE.find((s) => s.id === state.spriteId)?.icon || "🛷");
+
+        const p = {
+          name,
+          progress: state.players[myId]?.progress || 0,
+          vol: 0,
+          sprite: state.players[myId]?.sprite || spriteIcon
+        };
+        state.players[myId] = p;
+        pushPlayer(myId, p);
+        renderAll();
+        await startMicrophone();
+      };
+    } else {
+      document.getElementById("view-operator").classList.remove("hidden");
+      document.getElementById("room-input").value = room;
+      const httpsBadge = document.getElementById("https-badge");
+      if (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+        httpsBadge.textContent = "🔒 HTTPS OK";
+        httpsBadge.className = "badge ok";
+      } else {
+        httpsBadge.textContent = "⚠️ Нет HTTPS";
+        httpsBadge.className = "badge warn";
+      }
+      renderQR();
+
+      // Заполнение пресетов фонов
+      const bgPresetsEl = document.getElementById("bg-presets");
+      bgPresetsEl.innerHTML = BG_PRESETS.map((b, i) =>
+        `<div class="bg-chip ${i === 0 ? "active" : ""}" data-bg="${b.id}" style="background:${b.css};">${b.name}</div>`
+      ).join("");
+      bgPresetsEl.querySelectorAll(".bg-chip").forEach((el) => {
+        el.onclick = () => {
+          bgPresetsEl.querySelectorAll(".bg-chip").forEach((c) => c.classList.remove("active"));
+          el.classList.add("active");
+          const p = BG_PRESETS.find((x) => x.id === el.dataset.bg);
+          if (p) {
+            state.bgMode = "preset";
+            state.bgValue = p.css;
+            pushMeta();
+            renderAll();
+          }
+        };
+      });
+
+      // Заполнение базы движущихся предметов
+      const spriteSelect = document.getElementById("sprite-select");
+      const spritePreview = document.getElementById("sprite-preview");
+      spriteSelect.innerHTML = SPRITE_BASE.map((s) => `<option value="${s.id}">${s.icon} ${s.label}</option>`).join("");
+      spritePreview.innerHTML = SPRITE_BASE.map((s) => `<span title="${s.label}">${s.icon}</span>`).join("");
+
+      spriteSelect.onchange = (e) => {
+        state.spriteId = e.target.value;
+        state.randomSprites = false;
+        document.getElementById("sprite-random").checked = false;
+        pushMeta();
+        renderAll();
+      };
+      document.getElementById("sprite-random").onchange = (e) => {
+        state.randomSprites = e.target.checked;
+        pushMeta();
+        renderAll();
+      };
+
+      // Свой URL фона и загрузка файла
+      document.getElementById("btn-apply-bg").onclick = () => {
+        const u = document.getElementById("bg-url-input").value.trim();
+        if (!u) return;
+        state.bgMode = "url";
+        state.bgValue = u;
+        pushMeta();
+        renderAll();
+      };
+      document.getElementById("btn-clear-bg").onclick = () => {
+        document.getElementById("bg-url-input").value = "";
+        state.bgMode = "preset";
+        state.bgValue = (THEMES[state.theme] || THEMES.ny).bgCss;
+        pushMeta();
+        renderAll();
+      };
+      document.getElementById("bg-file-input").onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.bgMode = "local";
+          state.bgValue = reader.result;
+          pushMeta(true);
+          renderAll();
+        };
+        reader.readAsDataURL(file);
+      };
+
+      // Регулятор длительности гонки
+      const durInput = document.getElementById("dur-input");
+      const durVal = document.getElementById("dur-val");
+      function setDuration(sec) {
+        state.raceDuration = sec;
+        state.timeLeft = sec;
+        durInput.value = sec;
+        durVal.textContent = sec;
+        pushMeta();
+        renderAll();
+      }
+      durInput.oninput = (e) => setDuration(parseInt(e.target.value, 10));
+      document.querySelectorAll(".dur-preset").forEach((btn) => {
+        btn.onclick = () => setDuration(parseInt(btn.dataset.sec, 10));
+      });
+
+      document.getElementById("btn-apply-room").onclick = () => {
+        const nextRoom = (document.getElementById("room-input").value || "NY2026").trim().toUpperCase();
+        const u = new URL(location.href);
+        u.searchParams.set("room", nextRoom);
+        location.href = u.toString();
+      };
+
+      document.getElementById("btn-open-screen").onclick = () => window.open(screenUrl(), "_blank");
+      document.getElementById("btn-open-player").onclick = () => window.open(playerUrl(), "_blank");
+      document.getElementById("btn-copy-link").onclick = () => {
+        navigator.clipboard?.writeText(playerUrl());
+        document.getElementById("conn-log").textContent = "Ссылка игрока скопирована!";
+      };
+      document.getElementById("btn-test-conn").onclick = () => {
+        document.getElementById("conn-log").textContent =
+          `Комната: ${room} • Облако: ${cloudReady ? "ДА" : "НЕТ (только BroadcastChannel)"} • URL: ${playerUrl()}`;
+      };
+
+      document.getElementById("theme-select").onchange = (e) => {
+        state.theme = e.target.value;
+        const t = THEMES[state.theme];
+        state.accent = t.accent;
+        if (state.bgMode === "preset") state.bgValue = t.bgCss;
+        document.getElementById("accent-input").value = state.accent;
+        pushMeta(); renderAll();
+      };
+      document.getElementById("accent-input").oninput = (e) => { state.accent = e.target.value; pushMeta(); renderAll(); };
+      document.getElementById("brand-title").oninput = (e) => { state.title = e.target.value || "ЁЛКИ-ГОНКИ"; pushMeta(); renderAll(); };
+      document.getElementById("brand-slogan").oninput = (e) => { state.slogan = e.target.value; pushMeta(); renderAll(); };
+      document.getElementById("brand-logo").oninput = (e) => { state.logo = e.target.value.trim(); pushMeta(); renderAll(); };
+      document.getElementById("sens-input").oninput = (e) => {
+        state.sensitivity = parseFloat(e.target.value);
+        document.getElementById("sens-val").textContent = state.sensitivity.toFixed(1);
+        pushMeta();
+      };
+      document.getElementById("top-limit").onchange = (e) => { state.topLimit = parseInt(e.target.value, 10); pushMeta(); renderAll(); };
+
+      document.getElementById("btn-bots").onclick = () => {
+        for (let i = 1; i <= 6; i++) {
+          const id = "bot_" + i;
+          const spriteIcon = state.randomSprites
+            ? SPRITE_BASE[i % SPRITE_BASE.length].icon
+            : (SPRITE_BASE.find((s) => s.id === state.spriteId)?.icon || "🛷");
+          const p = { name: "Стол " + i, progress: Math.round(Math.random() * 10), vol: 0, sprite: spriteIcon };
+          state.players[id] = p;
+          pushPlayer(id, p);
+        }
+        renderAll();
+      };
+
+      function clearTimers() {
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        if (raceLoop) { clearInterval(raceLoop); raceLoop = null; }
+      }
+
+      document.getElementById("btn-stop").onclick = () => {
+        clearTimers();
+        state.phase = "finished";
+        document.getElementById("countdown").textContent = "СТОП";
+        pushMeta();
+        renderAll();
+      };
+
+      document.getElementById("btn-reset").onclick = () => {
+        clearTimers();
+        state.phase = "lobby";
+        state.timeLeft = state.raceDuration;
+        document.getElementById("countdown").textContent = "";
+        resetPlayers();
+        pushMeta();
+        renderAll();
+      };
+
+      document.getElementById("btn-start").onclick = () => {
+        unlockAudio();
+        clearTimers();
+        let n = 3;
+        state.phase = "countdown";
+        state.timeLeft = state.raceDuration;
+        pushMeta();
+        const cd = document.getElementById("countdown");
+        countdownTimer = setInterval(() => {
+          cd.textContent = n > 0 ? n : "ПОЕХАЛИ!";
+          beep(n > 0 ? 520 : 880, 0.2);
+          if (n-- <= 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            state.phase = "racing";
+            state.raceEndsAt = Date.now() + state.raceDuration * 1000;
+            pushMeta();
+
+            raceLoop = setInterval(() => {
+              if (state.phase !== "racing") { clearInterval(raceLoop); raceLoop = null; return; }
+              const remaining = Math.max(0, (state.raceEndsAt - Date.now()) / 1000);
+              state.timeLeft = remaining;
+
+              let winner = null;
+              const pace = 30 / Math.max(15, state.raceDuration || 30);
+              for (const [id, p] of Object.entries(state.players)) {
+                if (id.startsWith("bot_")) {
+                  p.vol = Math.min(1, 0.2 + Math.random() * 0.7);
+                  p.progress = Math.min(100, (p.progress || 0) + Math.random() * 2.8 * state.sensitivity * pace);
+                  pushPlayer(id, p);
+                }
+                if ((p.progress || 0) >= 100 && !winner) winner = id;
+              }
+
+              if (winner || remaining <= 0) {
+                state.phase = "finished";
+                state.timeLeft = 0;
+                cd.textContent = "ФИНИШ!";
+                pushMeta();
+                clearInterval(raceLoop);
+                raceLoop = null;
+              } else {
+                pushMeta();
+              }
+              renderAll();
+            }, 400);
+          }
+        }, 800);
+      };
+    }
+
+    initCloud().then(renderAll);
+  </script>
+</body>
+</html>
