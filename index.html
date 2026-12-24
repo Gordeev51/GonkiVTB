@@ -110,11 +110,52 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
 
 /* HUD */
 #hud{
-  position:absolute;left:0;right:0;top:0;height:13cqh;
+  position:absolute;left:0;right:0;top:0;height:12cqh;
   display:flex;align-items:center;justify-content:space-between;gap:2cqw;
-  padding:0 2.6cqw;font-weight:800;z-index:3;
-  background:linear-gradient(180deg,rgba(5,8,20,.65),rgba(5,8,20,0))
+  padding:0 2.2cqw;font-weight:800;z-index:3;
+  background:linear-gradient(180deg,rgba(5,8,20,.68),rgba(5,8,20,0));
+  transition:height .2s ease
 }
+/* Адаптивная высота шапки и нижней полосы по фактическому числу рядов дорожек */
+#stage.dense-0 #hud{height:11.5cqh}
+#stage.dense-0 #scene-body{top:12.3cqh;bottom:5.5cqh;left:2.2cqw;right:2.2cqw}
+#stage.dense-0 #foot-bar{height:4.5cqh;bottom:.7cqh;font-size:2cqh;left:2.2cqw;right:2.2cqw}
+
+#stage.dense-1 #hud{height:9.5cqh}
+#stage.dense-1 #hud .hud-logo{width:5.4cqh;height:5.4cqh}
+#stage.dense-1 #hud .hud-brand-main{font-size:3.2cqh}
+#stage.dense-1 #hud .hud-brand-sub{font-size:1.45cqh}
+#stage.dense-1 #status-txt{font-size:2.9cqh}
+#stage.dense-1 #hud-sub{font-size:1.8cqh}
+#stage.dense-1 .t-pill b{font-size:4.2cqh}
+#stage.dense-1 .t-pill span{font-size:1.25cqh}
+#stage.dense-1 #scene-body{top:10.1cqh;bottom:4.5cqh;left:2.2cqw;right:2.2cqw}
+#stage.dense-1 #foot-bar{height:3.8cqh;bottom:.5cqh;font-size:1.8cqh;left:2.2cqw;right:2.2cqw}
+
+#stage.dense-2 #hud{height:8.2cqh}
+#stage.dense-2 #hud .hud-logo{width:4.6cqh;height:4.6cqh}
+#stage.dense-2 #hud .hud-brand-main{font-size:2.75cqh}
+#stage.dense-2 #hud .hud-brand-sub{font-size:1.25cqh}
+#stage.dense-2 #status-txt{font-size:2.5cqh}
+#stage.dense-2 #hud-sub{font-size:1.65cqh}
+#stage.dense-2 .t-pill{padding:.25cqh 1.3cqw;border-radius:1.2cqh}
+#stage.dense-2 .t-pill b{font-size:3.6cqh}
+#stage.dense-2 .t-pill span{font-size:1.1cqh}
+#stage.dense-2 #scene-body{top:8.6cqh;bottom:3.8cqh;left:2.2cqw;right:2.2cqw}
+#stage.dense-2 #foot-bar{height:3.3cqh;bottom:.35cqh;font-size:1.65cqh;left:2.2cqw;right:2.2cqw}
+
+#stage.dense-3 #hud{height:7.2cqh}
+#stage.dense-3 #hud .hud-logo{width:4.0cqh;height:4.0cqh}
+#stage.dense-3 #hud .hud-brand-main{font-size:2.4cqh}
+#stage.dense-3 #hud .hud-brand-sub{font-size:1.1cqh}
+#stage.dense-3 #status-txt{font-size:2.2cqh}
+#stage.dense-3 #hud-sub{font-size:1.5cqh}
+#stage.dense-3 .t-pill{padding:.2cqh 1.1cqw;border-radius:1cqh;min-width:8.5cqw}
+#stage.dense-3 .t-pill b{font-size:3.1cqh}
+#stage.dense-3 .t-pill span{font-size:1cqh}
+#stage.dense-3 #scene-body{top:7.5cqh;bottom:3.3cqh;left:2.2cqw;right:2.2cqw}
+#stage.dense-3 #foot-bar{height:2.9cqh;bottom:.25cqh;font-size:1.5cqh;left:2.2cqw;right:2.2cqw}
+#stage.dense-3 #foot-bar .pill{padding:.22cqh 1cqw}
 #title{font-size:4.2cqh;white-space:nowrap;display:flex;align-items:center;gap:1cqw}
 #hud-mid{display:flex;flex-direction:column;align-items:center;gap:.3cqh;min-width:0}
 #status-txt{font-size:3.5cqh;color:var(--acc);white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.6)}
@@ -181,102 +222,142 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
 }
 .lchip span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
-/* 2) Гонка (Топ-N дорожек + плавная перестановка при обгонах + опциональный QR сбоку) */
-#race-view{display:flex;width:100%;height:100%;gap:2cqw;align-items:stretch}
+/* 2) Гонка: ВСЕ фактически зарегистрированные участники одновременно, тонкие или крупные полосы */
+#race-view{display:flex;width:100%;height:100%;gap:1.8cqw;align-items:stretch}
 #lanes-wrap{flex:1;min-width:0;position:relative;overflow:hidden}
-#lanes{position:relative;width:100%;height:100%;--lh:7cqh;--step:7.6cqh}
+#lanes{position:relative;width:100%;height:100%}
 .lane{
-  position:absolute;left:0;right:0;top:0;height:var(--lh);
-  display:flex;align-items:center;gap:1cqw;--p:0;
-  transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s
+  position:absolute;left:0;right:0;top:0;
+  height:var(--lh,40px);
+  display:grid;
+  grid-template-columns:var(--rk-w,48px) var(--nm-w,180px) minmax(0,1fr) var(--vl-w,72px);
+  align-items:center;
+  column-gap:var(--cg,8px);
+  font-size:var(--fs,20px);
+  --p:0;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s;
 }
 .lane .rk{
-  width:4.4cqw;height:calc(var(--lh)*.78);border-radius:1.1cqh;
+  height:92%;min-height:0;
+  border-radius:var(--rad-rk,6px);
   display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--lh)*.38);font-weight:900;flex-shrink:0;
-  background:rgba(255,255,255,.12);color:#fff;font-variant-numeric:tabular-nums
+  font-size:.82em;font-weight:900;line-height:1;
+  background:rgba(255,255,255,.14);color:#eef3ff;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.65);
+  overflow:hidden;
 }
-.lane.r1 .rk{background:linear-gradient(135deg,#ffe27a,#d99a00);color:#1a1300}
-.lane.r2 .rk{background:linear-gradient(135deg,#f4f7fa,#9aa5b5);color:#141a24}
-.lane.r3 .rk{background:linear-gradient(135deg,#f0b98a,#ad6022);color:#1e0d00}
-.lane .nm{width:16cqw;font-size:calc(var(--lh)*.37);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.lane.r1 .rk{background:linear-gradient(135deg,#ffe27a,#d99a00);color:#1a1300;text-shadow:none}
+.lane.r2 .rk{background:linear-gradient(135deg,#f4f7fa,#9aa5b5);color:#141a24;text-shadow:none}
+.lane.r3 .rk{background:linear-gradient(135deg,#f0b98a,#ad6022);color:#1e0d00;text-shadow:none}
+.lane .nm{
+  display:block;font-size:.94em;font-weight:800;line-height:1.18;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-align:right;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.88);
+}
 .lane .track{
-  flex:1;height:100%;position:relative;background:rgba(8,14,30,var(--lane-a,.48));
-  border-radius:calc(var(--lh)*.5);border:1px solid rgba(255,255,255,.22);overflow:hidden
+  position:relative;width:100%;height:96%;min-height:3px;
+  background:rgba(8,14,30,var(--lane-a,.56));
+  border-radius:var(--rad,999px);
+  border:var(--bdr,1px) solid rgba(255,255,255,.24);
+  overflow:hidden;
 }
-.lane .track:after{content:"";position:absolute;right:0;top:0;bottom:0;width:1cqw;background:repeating-linear-gradient(0deg,#fff 0 6px,#111 6px 12px)}
+.lane.r1 .track{border-color:rgba(255,216,92,.88);box-shadow:0 0 0 1px rgba(255,216,92,.28) inset}
+.lane.r2 .track{border-color:rgba(222,234,248,.76)}
+.lane.r3 .track{border-color:rgba(240,175,115,.76)}
+.lane .track:after{
+  content:"";position:absolute;right:0;top:0;bottom:0;
+  width:var(--fin-w,8px);
+  background:repeating-linear-gradient(0deg,#fff 0 var(--fin-sq,4px),#111 var(--fin-sq,4px) calc(var(--fin-sq,4px)*2));
+  z-index:1;opacity:.92;pointer-events:none;
+}
 .lane .fill{
   position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*1%);
-  background:linear-gradient(90deg,rgba(255,204,51,.14),rgba(255,204,51,.55));
-  transition:width .35s linear
+  background:linear-gradient(90deg,rgba(86,180,255,.16),color-mix(in srgb,var(--stage-acc,var(--acc)) 62%,transparent));
+  transition:width .35s linear;z-index:0;pointer-events:none;
 }
-.lane.done .fill{background:linear-gradient(90deg,rgba(61,220,151,.22),rgba(61,220,151,.72))}
+.lane.moving .fill{border-right:2px solid rgba(255,235,140,.9)}
+.lane.done .fill{
+  background:linear-gradient(90deg,rgba(61,220,151,.26),rgba(61,220,151,.78));
+  border-right:2px solid rgba(170,255,220,.95);
+}
 .lane .sp{
   position:absolute;top:50%;left:calc(var(--p)*1%);
   transform:translate(calc(var(--p)*-1%),-50%);
-  font-size:calc(var(--lh)*.72);line-height:1;
-  transition:left .35s linear,transform .35s linear;z-index:2;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))
+  font-size:var(--sp,28px);line-height:1;
+  transition:left .35s linear,transform .35s linear;
+  z-index:2;pointer-events:none;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.55));
 }
 .lane .sp.flip{transform:translate(calc(var(--p)*-1%),-50%) scaleX(-1)}
-.lane .meta-r{width:11.5cqw;display:flex;align-items:center;justify-content:flex-end;gap:.6cqw;font-variant-numeric:tabular-nums;flex-shrink:0}
-.lane .pc{font-size:calc(var(--lh)*.38);font-weight:900;text-align:right}
-.lane .tm{
-  font-size:calc(var(--lh)*.31);font-weight:800;color:#042416;background:var(--ok);
-  padding:.2cqh .6cqw;border-radius:999px;white-space:nowrap
+.lane .vl{
+  display:flex;align-items:center;justify-content:flex-end;
+  font-size:.86em;font-weight:900;line-height:1;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
+  color:#f4f7ff;text-shadow:0 1px 3px rgba(0,0,0,.9);
 }
+.lane.done .vl{
+  color:#042416;background:var(--ok);text-shadow:none;
+  border-radius:999px;padding:.12em .42em;font-size:.78em;
+}
+.lane.tiny .vl{color:#8cffc9;background:transparent;text-shadow:0 1px 3px rgba(0,0,0,.9);padding:0;font-size:.84em}
+.lane.hairline .rk,.lane.hairline .nm,.lane.hairline .vl{font-size:0;opacity:0}
+.lane.hairline{grid-template-columns:1fr;column-gap:0}
+.lane.hairline .rk,.lane.hairline .nm,.lane.hairline .vl{display:none}
+.lane.hairline .track{height:100%;border-radius:1px;border-width:0}
 
-/* Многоколоночные реальные дорожки для ВСЕХ зарегистрированных участников (до 200) */
+/* Многоколоночные реальные дорожки (авто при N>60 в режиме thin или N>18 в режиме fit, либо вручную 2–6 кол.) */
 #multi-lanes{
   position:relative;z-index:2;
   width:100%;height:100%;
   display:grid;
   grid-auto-flow:column;
   grid-template-columns:repeat(var(--mcols,2),minmax(0,1fr));
-  grid-template-rows:repeat(var(--mrows,25),minmax(0,1fr));
-  column-gap:var(--mgx,.8cqw);
-  row-gap:var(--mgy,.32cqh);
-  font-size:var(--mfs,1.5cqh);
-  align-content:stretch;
+  grid-template-rows:repeat(var(--mrows,25),minmax(0,var(--lh,20px)));
+  column-gap:var(--mgx,10px);
+  row-gap:var(--mgy,2px);
+  font-size:var(--fs,14px);
+  align-content:center;
 }
 .mlane{
   display:grid;
-  grid-template-columns:var(--mrk,2.4em) var(--mnm,7.5em) minmax(0,1fr) var(--mvl,3.3em);
+  grid-template-columns:var(--rk-w,30px) var(--nm-w,115px) minmax(0,1fr) var(--vl-w,46px);
   align-items:center;
-  column-gap:.42em;
+  column-gap:var(--cg,5px);
   min-width:0;min-height:0;overflow:hidden;
   --p:0;
 }
 .mlane .rk{
-  height:90%;min-height:0;border-radius:.34em;
+  height:92%;min-height:0;border-radius:var(--rad-rk,4px);
   display:flex;align-items:center;justify-content:center;
   font-size:.82em;font-weight:900;line-height:1;
-  background:rgba(255,255,255,.13);color:#e8efff;
+  background:rgba(255,255,255,.14);color:#e8efff;
   font-variant-numeric:tabular-nums;
-  text-shadow:0 1px 2px rgba(0,0,0,.6);
+  text-shadow:0 1px 2px rgba(0,0,0,.6);overflow:hidden;
 }
 .mlane.r1 .rk{background:linear-gradient(135deg,#ffe27a,#d99a00);color:#1a1300;text-shadow:none}
 .mlane.r2 .rk{background:linear-gradient(135deg,#f4f7fa,#9aa5b5);color:#141a24;text-shadow:none}
 .mlane.r3 .rk{background:linear-gradient(135deg,#f0b98a,#ad6022);color:#1e0d00;text-shadow:none}
 .mlane .nm{
-  font-size:.88em;font-weight:700;line-height:1.05;
+  display:block;font-size:.92em;font-weight:700;line-height:1.18;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-align:right;color:#fff;
   text-shadow:0 1px 3px rgba(0,0,0,.88);
 }
 .mlane .track{
-  position:relative;width:100%;height:92%;min-height:6px;
+  position:relative;width:100%;height:96%;min-height:3px;
   background:rgba(8,14,30,var(--lane-a,.58));
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.22);
+  border-radius:var(--rad,999px);
+  border:var(--bdr,1px) solid rgba(255,255,255,.22);
   overflow:hidden;
 }
-.mlane.r1 .track{border-color:rgba(255,216,92,.85);box-shadow:0 0 0 1px rgba(255,216,92,.28) inset}
-.mlane.r2 .track{border-color:rgba(222,234,248,.72)}
-.mlane.r3 .track{border-color:rgba(240,175,115,.72)}
+.mlane.r1 .track{border-color:rgba(255,216,92,.88);box-shadow:0 0 0 1px rgba(255,216,92,.28) inset}
+.mlane.r2 .track{border-color:rgba(222,234,248,.76)}
+.mlane.r3 .track{border-color:rgba(240,175,115,.76)}
 .mlane .track:after{
-  content:"";position:absolute;right:0;top:0;bottom:0;width:.42cqw;min-width:3px;
-  background:repeating-linear-gradient(0deg,#fff 0 3px,#111 3px 6px);
+  content:"";position:absolute;right:0;top:0;bottom:0;width:var(--fin-w,5px);
+  background:repeating-linear-gradient(0deg,#fff 0 var(--fin-sq,3px),#111 var(--fin-sq,3px) calc(var(--fin-sq,3px)*2));
   z-index:1;opacity:.9;pointer-events:none;
 }
 .mlane .fill{
@@ -284,22 +365,22 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
   background:linear-gradient(90deg,rgba(86,180,255,.16),color-mix(in srgb,var(--stage-acc,var(--acc)) 62%,transparent));
   transition:width .35s linear;z-index:0;pointer-events:none;
 }
-.mlane.moving .fill{border-right:1.5px solid rgba(255,235,140,.85)}
+.mlane.moving .fill{border-right:1.5px solid rgba(255,235,140,.88)}
 .mlane.done .fill{
-  background:linear-gradient(90deg,rgba(61,220,151,.26),rgba(61,220,151,.76));
+  background:linear-gradient(90deg,rgba(61,220,151,.26),rgba(61,220,151,.78));
   border-right:1.5px solid rgba(170,255,220,.95);
 }
 .mlane .sp{
   position:absolute;top:50%;left:calc(var(--p)*1%);
   transform:translate(calc(var(--p)*-1%),-50%);
-  font-size:var(--msp,1.6cqh);line-height:1;
+  font-size:var(--sp,14px);line-height:1;
   transition:left .35s linear,transform .35s linear;
   z-index:2;pointer-events:none;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));
 }
 .mlane .sp.flip{transform:translate(calc(var(--p)*-1%),-50%) scaleX(-1)}
 .mlane .vl{
-  font-size:.82em;font-weight:900;line-height:1;
+  font-size:.84em;font-weight:900;line-height:1;
   text-align:right;font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;
   color:#f4f7ff;text-shadow:0 1px 3px rgba(0,0,0,.9);
@@ -323,28 +404,37 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
 #side-qr .sq-r{font-size:2.6cqh;font-weight:900;color:var(--acc);letter-spacing:.1em}
 #side-qr .sq-c{font-size:1.7cqh;color:#cbd7f5;font-variant-numeric:tabular-nums}
 
-/* 3) Таблица времени участников (пагинация по 20, до 200 человек) */
+/* 3) Таблица времени ВСЕХ участников одновременно (без лимита 20 на страницу) */
 #board-view{
-  width:100%;height:100%;display:flex;flex-direction:column;gap:1.4cqh;
-  background:rgba(8,13,28,.66);border:1px solid rgba(255,255,255,.15);
-  border-radius:2.4cqh;padding:2cqh 2cqw;backdrop-filter:blur(6px)
+  width:100%;height:100%;display:flex;flex-direction:column;gap:.9cqh;
+  background:rgba(8,13,28,.68);border:1px solid rgba(255,255,255,.15);
+  border-radius:2cqh;padding:1.2cqh 1.4cqw;backdrop-filter:blur(6px)
 }
-.bv-head{display:flex;justify-content:space-between;align-items:center;font-size:2.6cqh;font-weight:800}
-.bv-page{font-size:2.1cqh;color:var(--acc);font-variant-numeric:tabular-nums}
-.bv-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.8cqh 2cqw}
+.bv-head{display:flex;justify-content:space-between;align-items:center;font-size:2.3cqh;font-weight:800;flex-shrink:0}
+.bv-page{font-size:1.9cqh;color:var(--acc);font-variant-numeric:tabular-nums}
+.bv-grid{
+  flex:1;min-height:0;
+  display:grid;
+  grid-auto-flow:column;
+  grid-template-columns:repeat(var(--bcols,2),minmax(0,1fr));
+  grid-template-rows:repeat(var(--brows,10),minmax(0,1fr));
+  column-gap:var(--bgx,10px);
+  row-gap:var(--bgy,3px);
+  font-size:var(--bfs,16px);
+}
 .bv-row{
-  display:grid;grid-template-columns:4.2cqw 2.8cqw minmax(0,1fr) 9cqw 8.5cqw;
-  align-items:center;gap:.8cqw;padding:0 1.2cqw;border-radius:1.2cqh;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
-  font-size:2.2cqh;font-variant-numeric:tabular-nums;overflow:hidden
+  display:grid;grid-template-columns:2.4em 1.4em minmax(0,1fr) 3.1em 3.9em;
+  align-items:center;gap:.35em;padding:0 .5em;border-radius:.38em;
+  background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);
+  font-variant-numeric:tabular-nums;overflow:hidden;line-height:1;min-width:0;min-height:0;
 }
-.bv-row.top1{background:rgba(255,204,51,.2);border-color:rgba(255,204,51,.55)}
-.bv-row.top2{background:rgba(220,230,245,.16);border-color:rgba(220,230,245,.4)}
-.bv-row.top3{background:rgba(240,185,138,.18);border-color:rgba(240,185,138,.45)}
-.bv-row .r{font-weight:900;color:var(--acc)}
-.bv-row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bv-row .p{text-align:right;font-weight:800;color:#dce5ff}
-.bv-row .t{text-align:right;font-weight:900;color:var(--ok);white-space:nowrap}
+.bv-row.top1{background:rgba(255,204,51,.22);border-color:rgba(255,204,51,.58)}
+.bv-row.top2{background:rgba(220,230,245,.18);border-color:rgba(220,230,245,.44)}
+.bv-row.top3{background:rgba(240,185,138,.20);border-color:rgba(240,185,138,.48)}
+.bv-row .r{font-weight:900;color:var(--acc);font-size:.9em}
+.bv-row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.bv-row .p{text-align:right;font-weight:800;color:#dce5ff;font-size:.9em}
+.bv-row .t{text-align:right;font-weight:900;color:var(--ok);white-space:nowrap;font-size:.9em}
 .bv-row .t.run{color:var(--muted);font-weight:700}
 
 /* Нижняя строка сцены */
@@ -695,11 +785,11 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
         </div>
       </div>
 
-      <!-- Вид 3: Таблица времени участников (пагинация по 20, все до 200) -->
+      <!-- Вид 3: Таблица времени ВСЕХ участников одновременно (до 200 на одном экране) -->
       <div id="board-view" hidden>
         <div class="bv-head">
-          <span>⏱ Время и прогресс участников</span>
-          <span class="bv-page" id="bv-page">Стр. 1 / 1</span>
+          <span>⏱ Время и прогресс всех участников</span>
+          <span class="bv-page" id="bv-page">Всего: 0</span>
         </div>
         <div class="bv-grid" id="bv-grid"></div>
       </div>
@@ -742,9 +832,14 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
         <button id="btn-csv" class="secondary sm">⬇ CSV</button>
       </div>
       <div class="row" style="margin-bottom:6px">
-        <span class="muted">Тест числа дорожек:</span>
-        <input id="bot-exact" type="number" min="1" max="200" value="176" style="width:68px;padding:4px 7px;font-size:12.5px">
-        <button id="btn-bots-exact" class="secondary sm" title="Довести общее число участников до N ботами (или убрать лишних ботов) для проверки дорожек">Сделать N</button>
+        <span class="muted">Тест N дорожек:</span>
+        <button type="button" class="secondary sm bpreset" data-n="5">5</button>
+        <button type="button" class="secondary sm bpreset" data-n="20">20</button>
+        <button type="button" class="secondary sm bpreset" data-n="50">50</button>
+        <button type="button" class="secondary sm bpreset" data-n="56">56</button>
+        <button type="button" class="secondary sm bpreset" data-n="176">176</button>
+        <input id="bot-exact" type="number" min="1" max="200" value="56" style="width:62px;padding:4px 6px;font-size:12.5px">
+        <button id="btn-bots-exact" class="secondary sm" title="Довести общее число участников до N ботами (или убрать лишних ботов)">N</button>
       </div>
       <div class="row" style="margin-top:8px">
         <input id="p-filter" type="text" placeholder="Поиск участника…" style="flex:1;padding:6px 10px;font-size:13px">
@@ -756,50 +851,43 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
     <div class="card">
       <h3>2-й экран и таймеры</h3>
       <div class="muted" style="margin-bottom:6px">Что показывать зрителям на 2-м экране:</div>
-      <div class="row" style="margin-bottom:10px" id="smode-btns">
-        <button class="secondary sm active" data-m="auto">Авто (QR → Гонка → Топ)</button>
+      <div class="row" style="margin-bottom:8px" id="smode-btns">
+        <button class="secondary sm active" data-m="auto">Авто (QR → Гонка)</button>
         <button class="secondary sm" data-m="lobby">QR + Отсчёт</button>
-        <button class="secondary sm" data-m="race">Гонка + Время</button>
-        <button class="secondary sm" data-m="board">Таблица всех (200)</button>
+        <button class="secondary sm" data-m="race">Гонка (все дорожки)</button>
+        <button class="secondary sm" data-m="board">Таблица всех</button>
       </div>
-      <div class="row" style="margin-bottom:10px">
-        <span class="muted">QR на трассе:</span>
-        <select id="qr-policy" style="padding:5px 8px;font-size:13px">
-          <option value="lobby" selected>Только до старта (скрывать на гонке)</option>
-          <option value="always">Всегда сбоку во время гонки</option>
-          <option value="never">Всегда скрывать на трассе</option>
-        </select>
-        <span class="muted">Дорожки:</span>
-        <select id="top-n" style="padding:5px 8px;font-size:13px">
-          <option value="0" selected>Все по факту регистрации</option>
-          <option value="10">Топ-10</option>
-          <option value="12">Топ-12</option>
-          <option value="15">Топ-15</option>
-          <option value="20">Топ-20</option>
-        </select>
+      <div class="infobox" id="live-layout-info" style="margin:0 0 10px;padding:7px 10px;font-size:12px">
+        Факт QR: 0 участников → 0 дорожек (автоподбор толщины и шрифта)
       </div>
-      <div class="row" style="margin-bottom:10px">
-        <span class="muted">Столбцы:</span>
-        <select id="lane-cols" style="padding:5px 8px;font-size:12.5px">
-          <option value="auto" selected>Авто (1–5 кол.)</option>
-          <option value="1">1 столбец</option>
+      <div class="row" style="margin-bottom:8px">
+        <span class="muted">Раскладка дорожек:</span>
+        <select id="lane-cols" style="flex:1;padding:5px 8px;font-size:12.5px">
+          <option value="thin" selected>Тонкие во всю ширину (1 ст. до 60, далее 2–4 ст.)</option>
+          <option value="fit">Авто крупнее (1–4 ст. по читаемости)</option>
+          <option value="1">Строго 1 столбец (любое N тонкой полосой)</option>
           <option value="2">2 столбца</option>
           <option value="3">3 столбца</option>
           <option value="4">4 столбца</option>
           <option value="5">5 столбцов</option>
           <option value="6">6 столбцов</option>
         </select>
+      </div>
+      <div class="row" style="margin-bottom:8px">
         <span class="muted">Порядок:</span>
         <select id="lane-order" style="padding:5px 8px;font-size:12.5px">
           <option value="rank" selected>По месту</option>
           <option value="reg">По регистрации (фикс.)</option>
         </select>
+        <span class="muted">QR на трассе:</span>
+        <select id="qr-policy" style="flex:1;padding:5px 8px;font-size:12.5px">
+          <option value="lobby" selected>Скрывать во время гонки</option>
+          <option value="always">Всегда сбоку</option>
+          <option value="never">Скрывать всегда</option>
+        </select>
       </div>
       <div class="row" style="margin-bottom:10px">
-        <button id="btn-prev-pg" class="secondary sm">◀ Стр.</button>
-        <button id="btn-next-pg" class="secondary sm">Стр. ▶</button>
-        <label class="chk"><input id="chk-autoscroll" type="checkbox" checked> Автолистание</label>
-        <label class="chk"><input id="chk-show-podium" type="checkbox" checked> Подиум на финише</label>
+        <label class="chk"><input id="chk-show-podium" type="checkbox" checked> Подиум на финише (потом кнопка «Показать всех»)</label>
       </div>
       <div class="muted" style="margin:6px 0 4px"><b>Обратный отсчёт ДО старта (на экране с QR):</b></div>
       <div class="row" style="margin-bottom:8px">
@@ -1463,7 +1551,7 @@ function qrSvg(text){
 }
 
 /* ---------- Общая отрисовка сцены (Пульт превью + 2-й экран) ---------- */
-let bgKey = "", bgFront = "a", lastLogoKey = "", stageQrKey = "", lastLaneEls = {}, lastMultiEls = {}, lastMultiOrder = "", lastSfxKey = "", boardPageLocal = 0, lastAutoPg = 0, lastLobbyKey = "", onTogglePodium = null;
+let lastLayoutSummary = "", bgKey = "", bgFront = "a", lastLogoKey = "", stageQrKey = "", lastLaneEls = {}, lastMultiEls = {}, lastMultiOrder = "", lastSfxKey = "", boardPageLocal = 0, lastAutoPg = 0, lastLobbyKey = "", onTogglePodium = null;
 function setBg(bg, fit){
   bg = bg || {t:"preset", v:0};
   fit = (fit === "contain") ? "contain" : "cover";
@@ -1528,20 +1616,68 @@ function sortPlayers(ps){
   });
 }
 function computeLaneCols(n, laneColsOpt, effW){
-  if(laneColsOpt && laneColsOpt !== "auto"){
-    const parsed = parseInt(laneColsOpt, 10);
-    if(parsed >= 1 && parsed <= 6) return Math.min(parsed, Math.max(1, n));
+  if(n <= 0) return 1;
+  if(laneColsOpt === "1" || laneColsOpt === "2" || laneColsOpt === "3" || laneColsOpt === "4" || laneColsOpt === "5" || laneColsOpt === "6"){
+    return Math.min(parseInt(laneColsOpt, 10), Math.max(1, n));
   }
-  if(n <= 18) return 1;
-  if(effW < 82){
-    if(n <= 52) return 2;
-    if(n <= 105) return 3;
-    return 4;
+  if(laneColsOpt === "fit"){
+    if(effW < 1050) return n <= 16 ? 1 : n <= 48 ? 2 : n <= 96 ? 3 : 4;
+    return n <= 18 ? 1 : n <= 54 ? 2 : n <= 105 ? 3 : 4;
   }
-  if(n <= 54) return 2;
-  if(n <= 102) return 3;
-  if(n <= 144) return 4;
-  return 5;
+  // По умолчанию "thin": ОДНА ПОЛНОШИРИННАЯ тонкая полоса для КАЖДОГО участника до 60 (incl. 5, 20, 50, 56!)
+  // Для 61..200 автоматически 2–4 столбца, чтобы полоски оставались читаемыми.
+  if(n <= 60) return 1;
+  if(n <= 112) return 2;
+  if(n <= 162) return 3;
+  return 4;
+}
+function getDenseTier(rows){
+  if(rows <= 8) return { cls:"dense-0", hud:0.115, top:0.123, bot:0.055 };
+  if(rows <= 20) return { cls:"dense-1", hud:0.095, top:0.101, bot:0.045 };
+  if(rows <= 36) return { cls:"dense-2", hud:0.082, top:0.086, bot:0.038 };
+  return { cls:"dense-3", hud:0.072, top:0.075, bot:0.033 };
+}
+function calcLaneMetrics(n, cols, stageW, stageH, sideQrOn){
+  const rows = Math.max(1, Math.ceil(n / cols));
+  const tier = getDenseTier(rows);
+  const availH = Math.max(180, stageH * (1 - tier.top - tier.bot));
+  const totalW = Math.max(320, stageW * 0.956);
+  const sideReserve = sideQrOn ? (stageW * 0.208) : 0;
+  const effW = Math.max(240, totalW - sideReserve);
+
+  let gy = 0;
+  if(rows > 1){
+    if(rows <= 30) gy = Math.max(2.0, Math.min(14.0, (availH / rows) * 0.12));
+    else if(rows <= 70) gy = Math.max(1.0, Math.min(2.0, availH * 0.0018));
+    else gy = 0.5;
+  }
+  const rawLh = (availH - (rows - 1) * gy) / rows;
+  const maxHeroH = n === 1 ? availH * 0.38 : n === 2 ? availH * 0.40 : availH;
+  const lh = Math.max(2.2, Math.min(maxHeroH, rawLh));
+  const totalUsedH = rows * lh + (rows - 1) * gy;
+  const topOffset = Math.max(0, (availH - totalUsedH) / 2);
+
+  const gx = cols === 1 ? 0 : Math.max(7, Math.min(16, effW * 0.009));
+  const lw = Math.max(120, (effW - (cols - 1) * gx) / cols);
+
+  // Плавная монотонная адаптация шрифта и спрайта строго от толщины полоски lh
+  const t = Math.max(0, Math.min(1, (lh - 10) / 140));
+  const fsRatio = 0.72 - 0.24 * t;
+  const fs = Math.max(5.0, Math.min(58.0, Math.min(lh * fsRatio, lw * 0.042)));
+  const sp = lh >= 8.0 ? Math.max(7.0, Math.min(118.0, Math.min(lh * (lh >= 90 ? 0.78 : 0.88), lw * 0.070))) : 0;
+
+  const rkW = Math.max(16, Math.min(lw * (cols === 1 ? 0.046 : 0.088), fs * 2.15 + 6));
+  const nmW = Math.max(54, Math.min(lw * (cols === 1 ? 0.20 : 0.26), fs * 11.5 + 10));
+  const vlW = Math.max(28, Math.min(lw * (cols === 1 ? 0.09 : 0.135), fs * 3.6 + 8));
+  const colGap = Math.max(3, Math.min(12, fs * 0.35 + 2));
+
+  const rad = lh >= 14 ? 999 : lh >= 8 ? 4 : 2;
+  const radRk = Math.max(2, Math.min(10, lh * 0.18));
+  const bdr = lh >= 30 ? 1.5 : lh >= 11 ? 1 : 0.5;
+  const finW = Math.max(3, Math.min(12, lh * 0.18));
+  const finSq = Math.max(2, Math.min(6, lh * 0.11));
+
+  return { cols, rows, tier, availH, effW, lw, lh, gy, gx, topOffset, fs, sp, rkW, nmW, vlW, colGap, rad, radRk, bdr, finW, finSq };
 }
 function ensureStageQr(link, room){
   const k = link + "|" + room;
@@ -1561,7 +1697,7 @@ function renderStage(v, isScreenWindow){
   const total = ps.length;
   const finished = ps.filter(p=>p.ft!=null).length;
   const sorted = sortPlayers(ps);
-  const topN = (typeof v.topN === "number") ? v.topN : 0;
+  const topN = 0; // Всегда отображаем ВСЕХ фактически зарегистрированных участников!
   const link = v.joinLink || buildJoinLink();
   ensureStageQr(link, v.room || ROOM);
 
@@ -1630,14 +1766,13 @@ function renderStage(v, isScreenWindow){
     st==="countdown" ? "ПРИГОТОВИЛИСЬ!" :
     st==="finished" ? "ФИНИШ! ИТОГИ ЗАЕЗДА" :
     (v.lobbyLeftMs||0) > 0 ? "УСПЕЙТЕ ПОДКЛЮЧИТЬСЯ!" : "СКАНИРУЙТЕ QR-КОД!";
-  const shownRaceCount = (topN > 0) ? Math.min(total, topN) : total;
   $("hud-sub").textContent = mode==="race"
-    ? ("Зарегистрировано: " + total + " · Дорожек: " + shownRaceCount + (st!=="idle" ? " · Финиш: " + finished : ""))
+    ? ("По факту QR: " + total + " · Дорожек: " + total + (st!=="idle" ? " · Финиш: " + finished : ""))
     : ("Участников: " + total + " / " + MAX_PLAYERS + (st!=="idle" ? " · Финиш: " + finished : ""));
   $("fb-right").textContent = "Финишировали: " + finished + " / " + total;
   const shownTag = mode==="race"
-    ? (total===0 ? "Дорожек: 0" : (topN===0 || total<=topN ? "Дорожек по факту: "+total+" из "+total : "Показаны Топ-"+topN+" из "+total))
-    : "";
+    ? (total===0 ? "Дорожек: 0" : "Дорожек по факту: " + total + " из " + total)
+    : (mode==="board" ? "На экране все: " + total : "");
   const brandLine = (brand.keepMg !== false && !bSub.toLowerCase().includes("мити гордеева"))
     ? (bTitle + " · " + BRAND_AUTHOR)
     : (bSub ? bTitle + " · " + bSub : bTitle);
@@ -1646,6 +1781,16 @@ function renderStage(v, isScreenWindow){
     : st==="countdown" ? "⏱ " + brandLine + (shownTag ? " · " + shownTag : " · Приготовились!")
     : st==="finished" ? "🏆 " + brandLine + (shownTag ? " · " + shownTag : " · Итоги заезда")
     : "🎤 " + brandLine + " · Комната " + (v.room || ROOM);
+
+  // Размеры сцены для точной попиксельной адаптации толщины полосок и шрифта
+  const stageW = stageEl.clientWidth || 1280;
+  const stageH = stageEl.clientHeight || 720;
+  const sideQrWanted = (mode === "race") && ((v.qrPolicy || "lobby") === "always" || ((v.qrPolicy || "lobby") === "lobby" && st === "idle"));
+  const estCols = mode === "race" ? computeLaneCols(total, v.laneCols || "thin", stageW * 0.956 - (sideQrWanted ? stageW * 0.208 : 0)) : 1;
+  const estRows = mode === "race" ? Math.max(1, Math.ceil(total / estCols)) : (mode === "board" ? Math.max(1, Math.ceil(total / (total<=10?1:total<=36?2:total<=68?3:total<=112?4:total<=165?5:6))) : 1);
+  const activeTier = (mode === "race" || mode === "board") ? getDenseTier(estRows).cls : "dense-0";
+  stageEl.classList.remove("dense-0", "dense-1", "dense-2", "dense-3");
+  if(mode === "race" || mode === "board") stageEl.classList.add(activeTier);
 
   // Переключение секций
   $("lobby-view").hidden = mode !== "lobby";
@@ -1687,9 +1832,16 @@ function renderStage(v, isScreenWindow){
         : '<span class="lchip" style="opacity:.65;grid-column:1/-1;justify-content:center">Ждём первых участников…</span>';
       $("lobby-more").textContent = total > 0 ? ("По факту регистрации: " + total) : "";
     }
+    if(total === 0){
+      lastLayoutSummary = "Факт QR: 0 участников → 0 дорожек (появятся автоматически)";
+    } else {
+      const lcEst = computeLaneCols(total, v.laneCols || "thin", stageW * 0.956);
+      const mEst = calcLaneMetrics(total, lcEst, stageW, stageH, false);
+      lastLayoutSummary = "Готово по QR: " + total + " участн. → при старте " + total + " дорожек (" + lcEst + " ст. × " + mEst.rows + " ряд., полоса ~" + Math.round(mEst.lh) + " px, шрифт ~" + Math.round(mEst.fs) + " px)";
+    }
   }
 
-  // 2) ГОНКА (ТОЧНОЕ количество реальных дорожек = фактически зарегистрированные участники, до 200)
+  // 2) ГОНКА: ТОЧНОЕ количество реальных дорожек = фактически зарегистрированные по QR (5 -> 5 огромных, 50 -> 50 тонких, 176 -> 176)
   if(mode==="race"){
     const qrPol = v.qrPolicy || "lobby";
     const showSideQr = qrPol==="always" || (qrPol==="lobby" && st==="idle");
@@ -1699,11 +1851,9 @@ function renderStage(v, isScreenWindow){
     const laneOrder = v.laneOrder === "reg" ? "reg" : "rank";
     const rankMap = {};
     sorted.forEach((p, idx)=>{ rankMap[p.id] = idx + 1; });
-
-    const baseList = laneOrder === "reg"
+    const vis = laneOrder === "reg"
       ? ps.slice().sort((a,b)=>(a.o??0)-(b.o??0))
       : sorted;
-    const vis = (topN > 0) ? sorted.slice(0, topN) : baseList;
     const n = vis.length;
 
     const lanes = $("lanes");
@@ -1716,93 +1866,107 @@ function renderStage(v, isScreenWindow){
       emptyEl.hidden = false;
       if(Object.keys(lastLaneEls).length){ lanes.innerHTML = ""; lastLaneEls = {}; }
       if(Object.keys(lastMultiEls).length){ multi.innerHTML = ""; lastMultiEls = {}; lastMultiOrder = ""; }
+      lastLayoutSummary = "Факт QR: 0 участников → 0 дорожек (появятся автоматически)";
     } else {
       emptyEl.hidden = true;
-      const effW = showSideQr ? 74.2 : 95.2;
-      const cols = computeLaneCols(n, v.laneCols || "auto", effW);
-      const useSingle = (cols === 1 && n <= 18);
+      const effW = stageW * 0.956 - (showSideQr ? stageW * 0.208 : 0);
+      const cols = computeLaneCols(n, v.laneCols || "thin", effW);
+      const M = calcLaneMetrics(n, cols, stageW, stageH, showSideQr);
+      const useSingle = (cols === 1);
       lanes.hidden = !useSingle;
       multi.hidden = useSingle;
 
-      if(useSingle){
-        // Классические широкие дорожки в 1 колонку с плавной перестановкой при обгонах
-        if(Object.keys(lastMultiEls).length){ multi.innerHTML = ""; lastMultiEls = {}; lastMultiOrder = ""; }
-        const wrapH = 77.5;
-        const step = Math.min(12.2, wrapH / n);
-        const lh = Math.max(3.4, step * 0.86);
-        lanes.style.setProperty("--lh", lh.toFixed(2)+"cqh");
-        lanes.style.setProperty("--step", step.toFixed(2)+"cqh");
+      const spText = M.sp > 0 ? (", болид ~"+Math.round(M.sp)+" px") : ", режим ультра-тонких полос";
+      lastLayoutSummary = "Факт QR: " + n + " участн. → " + n + " дорожек (" + cols + " ст. × " + M.rows + " ряд., полоса ~" + Math.round(M.lh) + " px, шрифт ~" + Math.round(M.fs) + " px" + spText + ")";
 
+      if(useSingle){
+        // 1 полноширинная дорожка на КАЖДОГО участника (плавные перестановки при обгонах)
+        if(Object.keys(lastMultiEls).length){ multi.innerHTML = ""; lastMultiEls = {}; lastMultiOrder = ""; }
+        lanes.style.setProperty("--lh", M.lh.toFixed(1)+"px");
+        lanes.style.setProperty("--fs", M.fs.toFixed(1)+"px");
+        lanes.style.setProperty("--sp", M.sp.toFixed(1)+"px");
+        lanes.style.setProperty("--rk-w", M.rkW.toFixed(1)+"px");
+        lanes.style.setProperty("--nm-w", M.nmW.toFixed(1)+"px");
+        lanes.style.setProperty("--vl-w", M.vlW.toFixed(1)+"px");
+        lanes.style.setProperty("--cg", M.colGap.toFixed(1)+"px");
+        lanes.style.setProperty("--rad", M.rad+"px");
+        lanes.style.setProperty("--rad-rk", M.radRk.toFixed(1)+"px");
+        lanes.style.setProperty("--bdr", M.bdr+"px");
+        lanes.style.setProperty("--fin-w", M.finW.toFixed(1)+"px");
+        lanes.style.setProperty("--fin-sq", M.finSq.toFixed(1)+"px");
+
+        const isHairline = M.lh < 6.5;
+        const isTiny = M.lh < 18;
+        const hideSprite = M.sp <= 0;
+        const step = M.lh + M.gy;
         const alive = new Set();
+
         vis.forEach((p, idx)=>{
           alive.add(p.id);
           let el = lastLaneEls[p.id];
           if(!el){
             el = document.createElement("div");
             el.className = "lane";
-            el.innerHTML = '<div class="rk"></div><div class="nm"></div><div class="track"><div class="fill"></div><div class="sp"></div></div><div class="meta-r"><span class="tm" hidden></span><span class="pc"></span></div>';
+            el.innerHTML = '<div class="rk"></div><div class="nm"></div><div class="track"><div class="fill"></div><span class="sp"></span></div><div class="vl"></div>';
             lastLaneEls[p.id] = el;
             lanes.appendChild(el);
           }
+          const pct = Math.max(0, Math.min(100, +p.p || 0));
           const liveRank = rankMap[p.id] || (idx + 1);
           const badgeNum = laneOrder === "reg" ? (idx + 1) : liveRank;
           el.classList.toggle("r1", liveRank===1);
           el.classList.toggle("r2", liveRank===2);
           el.classList.toggle("r3", liveRank===3);
           el.classList.toggle("done", p.ft!=null);
-          el.style.transform = "translateY("+(idx*step).toFixed(2)+"cqh)";
-          el.style.setProperty("--p", (+p.p||0).toFixed(1));
-          el.children[0].textContent = badgeNum;
-          el.children[1].textContent = p.n;
-          const spInfo = SPR[p.s] || SPR[0];
-          const spEl = el.querySelector(".sp");
-          spEl.textContent = spInfo[0];
-          spEl.classList.toggle("flip", !!spInfo[2]);
-          const tmEl = el.querySelector(".tm");
-          const pcEl = el.querySelector(".pc");
-          if(p.ft!=null){
-            tmEl.hidden = false;
-            tmEl.textContent = fmtTime(p.ft);
-            pcEl.hidden = true;
-          } else {
-            tmEl.hidden = true;
-            pcEl.hidden = false;
-            pcEl.textContent = Math.round(p.p||0)+"%";
+          el.classList.toggle("moving", p.ft==null && pct > 0);
+          el.classList.toggle("tiny", isTiny);
+          el.classList.toggle("hairline", isHairline);
+          const yPos = (M.topOffset + idx * step).toFixed(1);
+          if(el.dataset.y !== yPos){ el.dataset.y = yPos; el.style.transform = "translateY("+yPos+"px)"; }
+          const pStr = pct.toFixed(1);
+          if(el.dataset.p !== pStr){ el.dataset.p = pStr; el.style.setProperty("--p", pStr); }
+          const rkStr = String(badgeNum);
+          if(el.children[0].textContent !== rkStr) el.children[0].textContent = rkStr;
+          if(el.children[1].textContent !== p.n) el.children[1].textContent = p.n;
+          const spEl = el.children[2].children[1];
+          spEl.hidden = hideSprite;
+          if(!hideSprite){
+            const spInfo = SPR[p.s] || SPR[0];
+            if(spEl.textContent !== spInfo[0]){
+              spEl.textContent = spInfo[0];
+              spEl.classList.toggle("flip", !!spInfo[2]);
+            }
           }
+          const vStr = p.ft!=null ? (isTiny ? (p.ft/1000).toFixed(1)+"с" : fmtTime(p.ft)) : Math.round(pct)+"%";
+          if(el.children[3].textContent !== vStr) el.children[3].textContent = vStr;
         });
         Object.keys(lastLaneEls).forEach(id=>{
           if(!alive.has(id)){ lastLaneEls[id].remove(); delete lastLaneEls[id]; }
         });
       } else {
-        // Реальные горизонтальные дорожки в 1–6 столбцов (50 -> 50 дорожек, 176 -> 176 дорожек!)
+        // 2–6 столбцов реальных дорожек (при 61–200 участниках или ручном выборе столбцов)
         if(Object.keys(lastLaneEls).length){ lanes.innerHTML = ""; lastLaneEls = {}; }
-        const rows = Math.ceil(n / cols);
-        const gx = cols<=1 ? 0 : cols===2 ? 0.90 : cols===3 ? 0.65 : cols===4 ? 0.48 : 0.36;
-        const gy = rows<=12 ? 0.65 : rows<=20 ? 0.42 : rows<=28 ? 0.28 : rows<=38 ? 0.18 : 0.12;
-        const lwCqw = (effW - (cols - 1) * gx) / cols;
-        const lhCqh = Math.min(12.2, (79.0 - (rows - 1) * gy) / rows);
-        const lwCqh = lwCqw * 16 / 9;
-
-        const fs = Math.max(0.82, Math.min(2.6, Math.min(lhCqh * 0.56, lwCqh * 0.078)));
-        const spSz = Math.max(0.85, Math.min(6.4, lhCqh * 0.84));
-        const pctRk = cols===1 ? "4.2%" : cols===2 ? "6.0%" : cols===3 ? "7.2%" : cols===4 ? "8.2%" : cols===5 ? "8.8%" : "9.5%";
-        const pctNm = cols===1 ? "16.5%" : cols===2 ? "21.5%" : cols===3 ? "24%" : cols===4 ? "25.5%" : cols===5 ? "27.5%" : "28%";
-        const pctVl = cols===1 ? "8.8%" : cols===2 ? "10.5%" : cols===3 ? "10.8%" : cols===4 ? "11.2%" : cols===5 ? "11.6%" : "12.5%";
-
-        multi.style.setProperty("--mcols", cols);
-        multi.style.setProperty("--mrows", rows);
-        multi.style.setProperty("--mgx", gx+"cqw");
-        multi.style.setProperty("--mgy", gy+"cqh");
-        multi.style.setProperty("--mfs", fs.toFixed(2)+"cqh");
-        multi.style.setProperty("--msp", spSz.toFixed(2)+"cqh");
-        multi.style.setProperty("--mrk", pctRk);
-        multi.style.setProperty("--mnm", pctNm);
-        multi.style.setProperty("--mvl", pctVl);
+        multi.style.setProperty("--mcols", M.cols);
+        multi.style.setProperty("--mrows", M.rows);
+        multi.style.setProperty("--lh", M.lh.toFixed(1)+"px");
+        multi.style.setProperty("--mgx", M.gx.toFixed(1)+"px");
+        multi.style.setProperty("--mgy", M.gy.toFixed(1)+"px");
+        multi.style.setProperty("--fs", M.fs.toFixed(1)+"px");
+        multi.style.setProperty("--sp", M.sp.toFixed(1)+"px");
+        multi.style.setProperty("--rk-w", M.rkW.toFixed(1)+"px");
+        multi.style.setProperty("--nm-w", M.nmW.toFixed(1)+"px");
+        multi.style.setProperty("--vl-w", M.vlW.toFixed(1)+"px");
+        multi.style.setProperty("--cg", M.colGap.toFixed(1)+"px");
+        multi.style.setProperty("--rad", M.rad+"px");
+        multi.style.setProperty("--rad-rk", M.radRk.toFixed(1)+"px");
+        multi.style.setProperty("--bdr", M.bdr+"px");
+        multi.style.setProperty("--fin-w", M.finW.toFixed(1)+"px");
+        multi.style.setProperty("--fin-sq", M.finSq.toFixed(1)+"px");
 
         const alive = new Set();
         const orderIds = [];
-        const compactTime = cols >= 4 || (showSideQr && cols >= 3);
-        const hideSprite = lhCqh < 0.72; // только если вручную выбрали 1 столбец для ~150-200 человек
+        const compactTime = M.cols >= 3 || M.lh < 19 || showSideQr;
+        const hideSprite = M.sp <= 0;
 
         vis.forEach((p, idx)=>{
           alive.add(p.id);
@@ -1856,32 +2020,42 @@ function renderStage(v, isScreenWindow){
     }
   }
 
-  // 3) ТАБЛИЦА ВСЕХ УЧАСТНИКОВ (20 на страницу, до 10 страниц = 200)
+  // 3) ТАБЛИЦА ВСЕХ УЧАСТНИКОВ ОДНОВРЕМЕННО (БЕЗ ограничения 20 на страницу!)
   if(mode==="board"){
-    const perPage = 20;
-    const pages = Math.max(1, Math.ceil(sorted.length / perPage));
-    if(v.boardPage != null) boardPageLocal = ((v.boardPage % pages) + pages) % pages;
-    else if(v.autoScroll && pages>1 && Date.now()-lastAutoPg > 5000){
-      lastAutoPg = Date.now();
-      boardPageLocal = (boardPageLocal + 1) % pages;
+    const n = sorted.length;
+    $("bv-page").textContent = "Видны все: " + n + " из " + n;
+    if(n === 0){
+      $("bv-grid").innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-size:3cqh;opacity:.7">Участников пока нет</div>';
+    } else {
+      const bcols = n<=10 ? 1 : n<=36 ? 2 : n<=68 ? 3 : n<=112 ? 4 : n<=165 ? 5 : 6;
+      const brows = Math.ceil(n / bcols);
+      const bgy = brows <= 18 ? 4 : brows <= 28 ? 2.5 : 1.5;
+      const bgx = bcols <= 3 ? 10 : 6;
+      const tier = getDenseTier(brows);
+      const bvH = Math.max(160, stageH * (1 - tier.top - tier.bot) - stageH * 0.068);
+      const cellH = (bvH - (brows - 1) * bgy) / brows;
+      const bfs = Math.max(7.5, Math.min(30, cellH * 0.56));
+      const bgrid = $("bv-grid");
+      bgrid.style.setProperty("--bcols", bcols);
+      bgrid.style.setProperty("--brows", brows);
+      bgrid.style.setProperty("--bgx", bgx+"px");
+      bgrid.style.setProperty("--bgy", bgy+"px");
+      bgrid.style.setProperty("--bfs", bfs.toFixed(1)+"px");
+      const compactT = bcols >= 5;
+      bgrid.innerHTML = sorted.map((p, i)=>{
+        const r = i + 1;
+        const cls = r<=3 ? " top"+r : "";
+        const tStr = p.ft!=null ? (compactT ? (p.ft/1000).toFixed(1)+"с" : fmtTime(p.ft)) : (st==="running" ? fmtSec1(v.elapsedMs||0)+"с" : "—");
+        return '<div class="bv-row'+cls+'">'
+          + '<span class="r">#'+r+'</span>'
+          + '<span>'+(SPR[p.s]||SPR[0])[0]+'</span>'
+          + '<span class="n">'+esc(p.n)+'</span>'
+          + '<span class="p">'+Math.round(p.p||0)+'%</span>'
+          + '<span class="t'+(p.ft!=null?"":" run")+'">'+tStr+'</span>'
+          + '</div>';
+      }).join("");
     }
-    const pg = Math.min(boardPageLocal, pages-1);
-    $("bv-page").textContent = "Стр. " + (pg+1) + " / " + pages + " · Всего: " + sorted.length;
-    const slice = sorted.slice(pg*perPage, (pg+1)*perPage);
-    $("bv-grid").innerHTML = slice.length
-      ? slice.map((p,i)=>{
-          const r = pg*perPage + i + 1;
-          const cls = r<=3 ? " top"+r : "";
-          const tStr = p.ft!=null ? fmtTime(p.ft) : (st==="running" ? fmtSec1(v.elapsedMs||0)+" с" : "—");
-          return '<div class="bv-row'+cls+'">'
-            + '<span class="r">#'+r+'</span>'
-            + '<span>'+(SPR[p.s]||SPR[0])[0]+'</span>'
-            + '<span class="n">'+esc(p.n)+'</span>'
-            + '<span class="p">'+Math.round(p.p||0)+'%</span>'
-            + '<span class="t'+(p.ft!=null?"":" run")+'">'+tStr+'</span>'
-            + '</div>';
-        }).join("")
-      : '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-size:3cqh;opacity:.7">Участников пока нет</div>';
+    lastLayoutSummary = "Таблица всех: " + n + " участн. одновременно на одном экране";
   }
 
   // Оверлей: обратный отсчёт 3-2-1 / СТАРТ / Подиум + Топ-10 с временем
@@ -1949,7 +2123,7 @@ function initHost(){
     screenMode: "auto",
     qrPolicy: "lobby",
     topN: 0,
-    laneCols: "auto",
+    laneCols: "thin",
     laneOrder: "rank",
     showPodium: true,
     boardPage: 0,
@@ -1997,14 +2171,14 @@ function initHost(){
       S.assets.logo = sl;
       if(!S.brand.logoRev) S.brand.logoRev = Date.now();
     }
-    const lcfg = JSON.parse(ls("eg_lanes_v1") || "null");
+    const lcfg = JSON.parse(ls("eg_lanes_v2") || "null");
     if(lcfg && typeof lcfg === "object"){
-      if(["auto","1","2","3","4","5","6"].includes(lcfg.cols)) S.laneCols = lcfg.cols;
+      if(["thin","fit","1","2","3","4","5","6"].includes(lcfg.cols)) S.laneCols = lcfg.cols;
       if(lcfg.order === "reg" || lcfg.order === "rank") S.laneOrder = lcfg.order;
     }
   }catch(e){}
   function saveLanesLocal(){
-    try{ ls("eg_lanes_v1", JSON.stringify({ cols: S.laneCols, order: S.laneOrder })); }catch(e){}
+    try{ ls("eg_lanes_v2", JSON.stringify({ cols: S.laneCols, order: S.laneOrder })); }catch(e){}
   }
   function saveBrandLocal(){
     try{ ls("eg_brand_v1", JSON.stringify(S.brand)); }catch(e){}
@@ -2364,20 +2538,14 @@ function initHost(){
       if((S.stopOnFirst && anyFin) || allFin || S.left <= 0) finishRace();
     }
 
-    // Автолистание таблицы всех участников (200 человек)
-    if(S.screenMode==="board" && S.autoScroll){
-      const pages = Math.max(1, Math.ceil(S.order.length / 20));
-      if(pages>1 && now - lastAutoPgHost > 5000){
-        lastAutoPgHost = now;
-        S.boardPage = (S.boardPage + 1) % pages;
-      }
-    }
+    // Все участники отображаются одновременно — листание не требуется
 
     const v = buildView();
     renderStage(v, false);
     sendLocal(v);
     const curLiveKey = pickActiveBgKey(S.bgCfg, S.screenMode==="auto"?(S.status==="idle"?"lobby":"race"):S.screenMode, S.status);
     if(curLiveKey !== window.__egLiveBgKey){ window.__egLiveBgKey = curLiveKey; refreshBgUI(); }
+    if(lastLayoutSummary && $("live-layout-info").textContent !== lastLayoutSummary) $("live-layout-info").textContent = lastLayoutSummary;
 
     // Индикатор микрофона ведущего
     $("mic-bar").style.width = Math.round(Mic.level*100)+"%";
@@ -2676,7 +2844,6 @@ function initHost(){
   $("chk-guest-pick").onchange = e=>{ S.guestPick = e.target.checked; };
   $("chk-stop-first").onchange = e=>{ S.stopOnFirst = e.target.checked; };
   $("chk-autostart").onchange = e=>{ S.autoStart = e.target.checked; };
-  $("chk-autoscroll").onchange = e=>{ S.autoScroll = e.target.checked; pushMeta(true); };
   $("chk-show-podium").onchange = e=>{ S.showPodium = e.target.checked; pushMeta(true); };
   onTogglePodium = show=>{ S.showPodium = !!show; $("chk-show-podium").checked = !!show; pushMeta(true); };
 
@@ -2702,23 +2869,10 @@ function initHost(){
     pushMeta(true);
   });
   $("qr-policy").onchange = e=>{ S.qrPolicy = e.target.value; pushMeta(true); };
-  $("top-n").onchange = e=>{ S.topN = +e.target.value; pushMeta(true); };
   $("lane-cols").value = S.laneCols;
   $("lane-order").value = S.laneOrder;
   $("lane-cols").onchange = e=>{ S.laneCols = e.target.value; saveLanesLocal(); pushMeta(true); };
   $("lane-order").onchange = e=>{ S.laneOrder = e.target.value; saveLanesLocal(); pushMeta(true); };
-  $("btn-prev-pg").onclick = ()=>{
-    const pages = Math.max(1, Math.ceil(S.order.length/20));
-    S.boardPage = (S.boardPage - 1 + pages) % pages;
-    lastAutoPgHost = Date.now();
-    pushMeta(true);
-  };
-  $("btn-next-pg").onclick = ()=>{
-    const pages = Math.max(1, Math.ceil(S.order.length/20));
-    S.boardPage = (S.boardPage + 1) % pages;
-    lastAutoPgHost = Date.now();
-    pushMeta(true);
-  };
 
   function setSens(v){
     S.thr = Math.max(0.05, 0.58 - v*0.0053);
@@ -2747,8 +2901,8 @@ function initHost(){
   $("btn-bots4").onclick = ()=>addBots(4);
   $("btn-bots20").onclick = ()=>addBots(20);
   $("btn-bots50").onclick = ()=>addBots(50);
-  $("btn-bots-exact").onclick = ()=>{
-    const raw = parseInt($("bot-exact").value, 10);
+  function setExactCount(rawVal){
+    const raw = parseInt(rawVal, 10);
     const target = Math.max(1, Math.min(MAX_PLAYERS, isNaN(raw) ? 1 : raw));
     $("bot-exact").value = target;
     if(S.order.length < target){
@@ -2765,7 +2919,9 @@ function initHost(){
     } else {
       log("Уже ровно "+target+" участников (дорожек).");
     }
-  };
+  }
+  $("btn-bots-exact").onclick = ()=>setExactCount($("bot-exact").value);
+  document.querySelectorAll(".bpreset").forEach(b=>b.onclick=()=>setExactCount(b.dataset.n));
 
   $("btn-clear").onclick = ()=>{
     S.order = []; S.players = {}; S.banned.clear(); S.clearId++;
@@ -2989,8 +3145,8 @@ function initScreen(){
       lobbyLeftMs,
       screenMode: meta.screenMode||"auto",
       qrPolicy: meta.qrPolicy||"lobby",
-      topN: (typeof meta.topN==="number") ? meta.topN : 0,
-      laneCols: meta.laneCols || "auto",
+      topN: 0,
+      laneCols: (meta.laneCols && meta.laneCols !== "auto") ? meta.laneCols : "thin",
       laneOrder: meta.laneOrder === "reg" ? "reg" : "rank",
       showPodium: (meta.showPodium!==false) && (localHidePodiumRace !== (meta.raceId||0)),
       boardPage: meta.boardPage,
@@ -3006,6 +3162,10 @@ function initScreen(){
     pollRemote();
     setInterval(drawRemote, 120);
   }
+  window.addEventListener("resize", ()=>{
+    if(lastBcView && Date.now() - lastBc < 2000) renderStage(Object.assign({}, lastBcView, { assets: screenAssets }), true);
+    else drawRemote();
+  });
   document.addEventListener("keydown", e=>{ if(e.key==="f"||e.key==="F"||e.key==="а"||e.key==="А") toggleFull(); });
 }
 
