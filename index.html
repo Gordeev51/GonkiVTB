@@ -106,7 +106,7 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
   max-width:44cqw;max-height:48cqh;object-fit:contain;
   filter:drop-shadow(0 1cqh 3cqh rgba(0,0,0,.45));
 }
-#lanes,#all-grid{position:relative;z-index:2}
+#lanes,#multi-lanes{position:relative;z-index:2}
 
 /* HUD */
 #hud{
@@ -226,66 +226,91 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
   padding:.2cqh .6cqw;border-radius:999px;white-space:nowrap
 }
 
-/* Компактная живая сетка для ВСЕХ участников одновременно (15–200) */
-#all-grid{
+/* Многоколоночные реальные дорожки для ВСЕХ зарегистрированных участников (до 200) */
+#multi-lanes{
+  position:relative;z-index:2;
   width:100%;height:100%;
   display:grid;
   grid-auto-flow:column;
-  grid-template-columns:repeat(var(--gcols,4),minmax(0,1fr));
-  grid-template-rows:repeat(var(--grows,10),minmax(0,1fr));
-  column-gap:var(--ggx,.45cqw);
-  row-gap:var(--ggy,.35cqh);
-  font-size:var(--gfs,1.5cqh);
+  grid-template-columns:repeat(var(--mcols,2),minmax(0,1fr));
+  grid-template-rows:repeat(var(--mrows,25),minmax(0,1fr));
+  column-gap:var(--mgx,.8cqw);
+  row-gap:var(--mgy,.32cqh);
+  font-size:var(--mfs,1.5cqh);
   align-content:stretch;
 }
-.gtile{
-  position:relative;display:flex;align-items:center;gap:.34em;
+.mlane{
+  display:grid;
+  grid-template-columns:var(--mrk,2.4em) var(--mnm,7.5em) minmax(0,1fr) var(--mvl,3.3em);
+  align-items:center;
+  column-gap:.42em;
   min-width:0;min-height:0;overflow:hidden;
-  padding:0 .48em 0 .35em;
-  border-radius:.38em;
-  background:rgba(10,16,34,var(--lane-a,.68));
-  border:1px solid rgba(255,255,255,.14);
   --p:0;
 }
-.gtile:after{
-  content:"";position:absolute;right:0;top:0;bottom:0;width:.28cqw;min-width:2px;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 3px,rgba(0,0,0,.35) 3px 6px);
-  z-index:1;opacity:.65;pointer-events:none;
+.mlane .rk{
+  height:90%;min-height:0;border-radius:.34em;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.82em;font-weight:900;line-height:1;
+  background:rgba(255,255,255,.13);color:#e8efff;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.6);
 }
-.gtile .gfill{
+.mlane.r1 .rk{background:linear-gradient(135deg,#ffe27a,#d99a00);color:#1a1300;text-shadow:none}
+.mlane.r2 .rk{background:linear-gradient(135deg,#f4f7fa,#9aa5b5);color:#141a24;text-shadow:none}
+.mlane.r3 .rk{background:linear-gradient(135deg,#f0b98a,#ad6022);color:#1e0d00;text-shadow:none}
+.mlane .nm{
+  font-size:.88em;font-weight:700;line-height:1.05;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-align:right;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.88);
+}
+.mlane .track{
+  position:relative;width:100%;height:92%;min-height:6px;
+  background:rgba(8,14,30,var(--lane-a,.58));
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);
+  overflow:hidden;
+}
+.mlane.r1 .track{border-color:rgba(255,216,92,.85);box-shadow:0 0 0 1px rgba(255,216,92,.28) inset}
+.mlane.r2 .track{border-color:rgba(222,234,248,.72)}
+.mlane.r3 .track{border-color:rgba(240,175,115,.72)}
+.mlane .track:after{
+  content:"";position:absolute;right:0;top:0;bottom:0;width:.42cqw;min-width:3px;
+  background:repeating-linear-gradient(0deg,#fff 0 3px,#111 3px 6px);
+  z-index:1;opacity:.9;pointer-events:none;
+}
+.mlane .fill{
   position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*1%);
-  background:linear-gradient(90deg,rgba(86,180,255,.22),rgba(255,204,51,.52));
+  background:linear-gradient(90deg,rgba(86,180,255,.16),color-mix(in srgb,var(--stage-acc,var(--acc)) 62%,transparent));
   transition:width .35s linear;z-index:0;pointer-events:none;
 }
-.gtile.moving .gfill{border-right:2px solid rgba(255,232,128,.9)}
-.gtile.done .gfill{
-  background:linear-gradient(90deg,rgba(61,220,151,.26),rgba(61,220,151,.72));
-  border-right:2px solid rgba(150,255,212,.95);
+.mlane.moving .fill{border-right:1.5px solid rgba(255,235,140,.85)}
+.mlane.done .fill{
+  background:linear-gradient(90deg,rgba(61,220,151,.26),rgba(61,220,151,.76));
+  border-right:1.5px solid rgba(170,255,220,.95);
 }
-.gtile.r1{border-color:rgba(255,210,74,.9);box-shadow:0 0 0 1px rgba(255,210,74,.32) inset}
-.gtile.r2{border-color:rgba(220,232,248,.78)}
-.gtile.r3{border-color:rgba(240,175,115,.78)}
-.gtile .grk,.gtile .gsp,.gtile .gnm,.gtile .gvl{
-  position:relative;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.9);line-height:1;
+.mlane .sp{
+  position:absolute;top:50%;left:calc(var(--p)*1%);
+  transform:translate(calc(var(--p)*-1%),-50%);
+  font-size:var(--msp,1.6cqh);line-height:1;
+  transition:left .35s linear,transform .35s linear;
+  z-index:2;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));
 }
-.gtile .grk{
-  min-width:1.65em;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;
-  color:#c8d6f5;flex-shrink:0;font-size:.92em;
+.mlane .sp.flip{transform:translate(calc(var(--p)*-1%),-50%) scaleX(-1)}
+.mlane .vl{
+  font-size:.82em;font-weight:900;line-height:1;
+  text-align:right;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;
+  color:#f4f7ff;text-shadow:0 1px 3px rgba(0,0,0,.9);
 }
-.gtile.r1 .grk{color:#ffe27a}
-.gtile.r2 .grk{color:#f1f5fc}
-.gtile.r3 .grk{color:#f5bc8a}
-.gtile .gsp{flex-shrink:0;font-size:1.05em;display:inline-block}
-.gtile .gsp.flip{transform:scaleX(-1)}
-.gtile .gnm{
-  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-weight:700;color:#fff;
+.mlane.done .vl{color:#8cffc9}
+#lanes-empty{
+  position:absolute;inset:0;z-index:2;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:3cqh 4cqw;font-size:3.2cqh;font-weight:800;color:#dce5ff;
+  text-shadow:0 2px 10px rgba(0,0,0,.7);
 }
-.gtile .gvl{
-  flex-shrink:0;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;
-  color:#f4f7ff;font-size:.92em;padding-right:.12em;
-}
-.gtile.done .gvl{color:#8cffc9}
 
 #side-qr{
   width:19cqw;flex-shrink:0;background:rgba(8,13,28,.7);border:1px solid rgba(255,255,255,.16);
@@ -420,7 +445,7 @@ body.solo #wrap{max-width:none;padding:0;margin:0}
 #stage .bv-row .r,#stage .bv-page,#stage .fin-list h3,#stage .sq-r,#stage .pcol .v{color:var(--stage-acc,var(--acc))}
 #stage .count{color:var(--stage-acc,var(--acc))}
 #stage .lane .fill{background:linear-gradient(90deg,color-mix(in srgb,var(--stage-acc,var(--acc)) 18%,transparent),color-mix(in srgb,var(--stage-acc,var(--acc)) 62%,transparent))}
-#stage .gtile .gfill{background:linear-gradient(90deg,rgba(86,180,255,.22),color-mix(in srgb,var(--stage-acc,var(--acc)) 56%,transparent))}
+#stage .mlane .fill{background:linear-gradient(90deg,rgba(86,180,255,.16),color-mix(in srgb,var(--stage-acc,var(--acc)) 62%,transparent))}
 
 /* ---------- Панель брендинга и 3 слотов фонов ---------- */
 .brand-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
@@ -659,7 +684,8 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
         <div id="lanes-wrap">
           <div id="race-logo-wm"><img id="race-logo-wm-img" hidden alt=""></div>
           <div id="lanes"></div>
-          <div id="all-grid" hidden></div>
+          <div id="multi-lanes" hidden></div>
+          <div id="lanes-empty" hidden>Зарегистрировано участников: 0<br><span style="font-size:2.1cqh;opacity:.82;font-weight:600">Дорожки появятся автоматически по факту регистрации</span></div>
         </div>
         <div id="side-qr" hidden>
           <div id="side-qr-frame"></div>
@@ -715,6 +741,11 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
         <button id="btn-clear" class="secondary sm">Очистить всех</button>
         <button id="btn-csv" class="secondary sm">⬇ CSV</button>
       </div>
+      <div class="row" style="margin-bottom:6px">
+        <span class="muted">Тест числа дорожек:</span>
+        <input id="bot-exact" type="number" min="1" max="200" value="176" style="width:68px;padding:4px 7px;font-size:12.5px">
+        <button id="btn-bots-exact" class="secondary sm" title="Довести общее число участников до N ботами (или убрать лишних ботов) для проверки дорожек">Сделать N</button>
+      </div>
       <div class="row" style="margin-top:8px">
         <input id="p-filter" type="text" placeholder="Поиск участника…" style="flex:1;padding:6px 10px;font-size:13px">
       </div>
@@ -738,13 +769,30 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
           <option value="always">Всегда сбоку во время гонки</option>
           <option value="never">Всегда скрывать на трассе</option>
         </select>
-        <span class="muted">На экране:</span>
+        <span class="muted">Дорожки:</span>
         <select id="top-n" style="padding:5px 8px;font-size:13px">
-          <option value="0" selected>Все участники (до 200)</option>
+          <option value="0" selected>Все по факту регистрации</option>
           <option value="10">Топ-10</option>
           <option value="12">Топ-12</option>
           <option value="15">Топ-15</option>
           <option value="20">Топ-20</option>
+        </select>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <span class="muted">Столбцы:</span>
+        <select id="lane-cols" style="padding:5px 8px;font-size:12.5px">
+          <option value="auto" selected>Авто (1–5 кол.)</option>
+          <option value="1">1 столбец</option>
+          <option value="2">2 столбца</option>
+          <option value="3">3 столбца</option>
+          <option value="4">4 столбца</option>
+          <option value="5">5 столбцов</option>
+          <option value="6">6 столбцов</option>
+        </select>
+        <span class="muted">Порядок:</span>
+        <select id="lane-order" style="padding:5px 8px;font-size:12.5px">
+          <option value="rank" selected>По месту</option>
+          <option value="reg">По регистрации (фикс.)</option>
         </select>
       </div>
       <div class="row" style="margin-bottom:10px">
@@ -1415,7 +1463,7 @@ function qrSvg(text){
 }
 
 /* ---------- Общая отрисовка сцены (Пульт превью + 2-й экран) ---------- */
-let bgKey = "", bgFront = "a", lastLogoKey = "", stageQrKey = "", lastLaneEls = {}, lastGridEls = {}, lastGridOrder = "", lastSfxKey = "", boardPageLocal = 0, lastAutoPg = 0, lastLobbyKey = "", onTogglePodium = null;
+let bgKey = "", bgFront = "a", lastLogoKey = "", stageQrKey = "", lastLaneEls = {}, lastMultiEls = {}, lastMultiOrder = "", lastSfxKey = "", boardPageLocal = 0, lastAutoPg = 0, lastLobbyKey = "", onTogglePodium = null;
 function setBg(bg, fit){
   bg = bg || {t:"preset", v:0};
   fit = (fit === "contain") ? "contain" : "cover";
@@ -1478,6 +1526,22 @@ function sortPlayers(ps){
     if((b.p||0) !== (a.p||0)) return (b.p||0) - (a.p||0);
     return (a.o||0) - (b.o||0);
   });
+}
+function computeLaneCols(n, laneColsOpt, effW){
+  if(laneColsOpt && laneColsOpt !== "auto"){
+    const parsed = parseInt(laneColsOpt, 10);
+    if(parsed >= 1 && parsed <= 6) return Math.min(parsed, Math.max(1, n));
+  }
+  if(n <= 18) return 1;
+  if(effW < 82){
+    if(n <= 52) return 2;
+    if(n <= 105) return 3;
+    return 4;
+  }
+  if(n <= 54) return 2;
+  if(n <= 102) return 3;
+  if(n <= 144) return 4;
+  return 5;
 }
 function ensureStageQr(link, room){
   const k = link + "|" + room;
@@ -1566,10 +1630,13 @@ function renderStage(v, isScreenWindow){
     st==="countdown" ? "ПРИГОТОВИЛИСЬ!" :
     st==="finished" ? "ФИНИШ! ИТОГИ ЗАЕЗДА" :
     (v.lobbyLeftMs||0) > 0 ? "УСПЕЙТЕ ПОДКЛЮЧИТЬСЯ!" : "СКАНИРУЙТЕ QR-КОД!";
-  $("hud-sub").textContent = "Участников: " + total + " / " + MAX_PLAYERS + (st!=="idle" ? " · Финишировали: " + finished : "");
+  const shownRaceCount = (topN > 0) ? Math.min(total, topN) : total;
+  $("hud-sub").textContent = mode==="race"
+    ? ("Зарегистрировано: " + total + " · Дорожек: " + shownRaceCount + (st!=="idle" ? " · Финиш: " + finished : ""))
+    : ("Участников: " + total + " / " + MAX_PLAYERS + (st!=="idle" ? " · Финиш: " + finished : ""));
   $("fb-right").textContent = "Финишировали: " + finished + " / " + total;
-  const shownTag = (mode==="race" && total>0)
-    ? (topN===0 || total<=topN ? "На экране все: "+total : "Показаны Топ-"+topN+" из "+total)
+  const shownTag = mode==="race"
+    ? (total===0 ? "Дорожек: 0" : (topN===0 || total<=topN ? "Дорожек по факту: "+total+" из "+total : "Показаны Топ-"+topN+" из "+total))
     : "";
   const brandLine = (brand.keepMg !== false && !bSub.toLowerCase().includes("мити гордеева"))
     ? (bTitle + " · " + BRAND_AUTHOR)
@@ -1618,135 +1685,173 @@ function renderStage(v, isScreenWindow){
       lbox.innerHTML = list.length
         ? list.map(p=>'<span class="lchip">'+(SPR[p.s]||SPR[0])[0]+" <span>"+esc(p.n)+"</span></span>").join("")
         : '<span class="lchip" style="opacity:.65;grid-column:1/-1;justify-content:center">Ждём первых участников…</span>';
-      $("lobby-more").textContent = total > 0 ? ("Видны все: " + total) : "";
+      $("lobby-more").textContent = total > 0 ? ("По факту регистрации: " + total) : "";
     }
   }
 
-  // 2) ГОНКА (Все участники до 200 одновременно или выбранный Топ-N)
+  // 2) ГОНКА (ТОЧНОЕ количество реальных дорожек = фактически зарегистрированные участники, до 200)
   if(mode==="race"){
     const qrPol = v.qrPolicy || "lobby";
     const showSideQr = qrPol==="always" || (qrPol==="lobby" && st==="idle");
     $("side-qr").hidden = !showSideQr;
     $("side-count").textContent = total + " / " + MAX_PLAYERS;
 
-    const vis = (topN > 0) ? sorted.slice(0, topN) : sorted;
-    const useGrid = vis.length > 14;
+    const laneOrder = v.laneOrder === "reg" ? "reg" : "rank";
+    const rankMap = {};
+    sorted.forEach((p, idx)=>{ rankMap[p.id] = idx + 1; });
+
+    const baseList = laneOrder === "reg"
+      ? ps.slice().sort((a,b)=>(a.o??0)-(b.o??0))
+      : sorted;
+    const vis = (topN > 0) ? sorted.slice(0, topN) : baseList;
+    const n = vis.length;
+
     const lanes = $("lanes");
-    const grid = $("all-grid");
-    lanes.hidden = useGrid;
-    grid.hidden = !useGrid;
+    const multi = $("multi-lanes");
+    const emptyEl = $("lanes-empty");
 
-    if(!useGrid){
-      // Очистить сетку если переключились обратно на широкие дорожки
-      if(Object.keys(lastGridEls).length){ grid.innerHTML = ""; lastGridEls = {}; lastGridOrder = ""; }
-      const count = Math.max(1, vis.length);
-      const wrapH = 77.5;
-      const step = Math.min(12.2, wrapH / count);
-      const lh = Math.max(3.6, step * 0.86);
-      lanes.style.setProperty("--lh", lh.toFixed(2)+"cqh");
-      lanes.style.setProperty("--step", step.toFixed(2)+"cqh");
-
-      const alive = new Set();
-      vis.forEach((p, idx)=>{
-        alive.add(p.id);
-        let el = lastLaneEls[p.id];
-        if(!el){
-          el = document.createElement("div");
-          el.className = "lane";
-          el.innerHTML = '<div class="rk"></div><div class="nm"></div><div class="track"><div class="fill"></div><div class="sp"></div></div><div class="meta-r"><span class="tm" hidden></span><span class="pc"></span></div>';
-          lastLaneEls[p.id] = el;
-          lanes.appendChild(el);
-        }
-        el.classList.toggle("r1", idx===0);
-        el.classList.toggle("r2", idx===1);
-        el.classList.toggle("r3", idx===2);
-        el.classList.toggle("done", p.ft!=null);
-        el.style.transform = "translateY("+(idx*step).toFixed(2)+"cqh)";
-        el.style.setProperty("--p", (+p.p||0).toFixed(1));
-        el.children[0].textContent = idx+1;
-        el.children[1].textContent = p.n;
-        const spInfo = SPR[p.s] || SPR[0];
-        const spEl = el.querySelector(".sp");
-        spEl.textContent = spInfo[0];
-        spEl.classList.toggle("flip", !!spInfo[2]);
-        const tmEl = el.querySelector(".tm");
-        const pcEl = el.querySelector(".pc");
-        if(p.ft!=null){
-          tmEl.hidden = false;
-          tmEl.textContent = fmtTime(p.ft);
-          pcEl.hidden = true;
-        } else {
-          tmEl.hidden = true;
-          pcEl.hidden = false;
-          pcEl.textContent = Math.round(p.p||0)+"%";
-        }
-      });
-      Object.keys(lastLaneEls).forEach(id=>{
-        if(!alive.has(id)){ lastLaneEls[id].remove(); delete lastLaneEls[id]; }
-      });
-    } else {
-      // Очистить широкие дорожки если переключились на полную сетку
+    if(n === 0){
+      lanes.hidden = true;
+      multi.hidden = true;
+      emptyEl.hidden = false;
       if(Object.keys(lastLaneEls).length){ lanes.innerHTML = ""; lastLaneEls = {}; }
-      const n = vis.length;
-      const cols = n<=24 ? 2 : n<=45 ? 3 : n<=72 ? 4 : n<=105 ? 5 : n<=138 ? 6 : n<=175 ? 7 : 8;
-      const rows = Math.ceil(n / cols);
-      const gx = cols<=4 ? 0.50 : cols<=6 ? 0.36 : 0.28;
-      const gy = rows<=15 ? 0.42 : rows<=24 ? 0.28 : 0.22;
+      if(Object.keys(lastMultiEls).length){ multi.innerHTML = ""; lastMultiEls = {}; lastMultiOrder = ""; }
+    } else {
+      emptyEl.hidden = true;
       const effW = showSideQr ? 74.2 : 95.2;
-      const twCqw = (effW - (cols - 1) * gx) / cols;
-      const thCqh = (79.0 - (rows - 1) * gy) / rows;
-      const twCqh = twCqw * 16 / 9;
-      const fs = Math.max(1.12, Math.min(2.25, Math.min(thCqh * 0.50, twCqh * 0.064)));
-      grid.style.setProperty("--gcols", cols);
-      grid.style.setProperty("--grows", rows);
-      grid.style.setProperty("--ggx", gx+"cqw");
-      grid.style.setProperty("--ggy", gy+"cqh");
-      grid.style.setProperty("--gfs", fs.toFixed(2)+"cqh");
+      const cols = computeLaneCols(n, v.laneCols || "auto", effW);
+      const useSingle = (cols === 1 && n <= 18);
+      lanes.hidden = !useSingle;
+      multi.hidden = useSingle;
 
-      const alive = new Set();
-      const orderIds = [];
-      const compactTime = cols >= 5 || showSideQr;
-      vis.forEach((p, idx)=>{
-        alive.add(p.id);
-        orderIds.push(p.id);
-        let el = lastGridEls[p.id];
-        if(!el){
-          el = document.createElement("div");
-          el.className = "gtile";
-          el.innerHTML = '<i class="gfill"></i><span class="grk"></span><span class="gsp"></span><span class="gnm"></span><span class="gvl"></span>';
-          lastGridEls[p.id] = el;
-          grid.appendChild(el);
+      if(useSingle){
+        // Классические широкие дорожки в 1 колонку с плавной перестановкой при обгонах
+        if(Object.keys(lastMultiEls).length){ multi.innerHTML = ""; lastMultiEls = {}; lastMultiOrder = ""; }
+        const wrapH = 77.5;
+        const step = Math.min(12.2, wrapH / n);
+        const lh = Math.max(3.4, step * 0.86);
+        lanes.style.setProperty("--lh", lh.toFixed(2)+"cqh");
+        lanes.style.setProperty("--step", step.toFixed(2)+"cqh");
+
+        const alive = new Set();
+        vis.forEach((p, idx)=>{
+          alive.add(p.id);
+          let el = lastLaneEls[p.id];
+          if(!el){
+            el = document.createElement("div");
+            el.className = "lane";
+            el.innerHTML = '<div class="rk"></div><div class="nm"></div><div class="track"><div class="fill"></div><div class="sp"></div></div><div class="meta-r"><span class="tm" hidden></span><span class="pc"></span></div>';
+            lastLaneEls[p.id] = el;
+            lanes.appendChild(el);
+          }
+          const liveRank = rankMap[p.id] || (idx + 1);
+          const badgeNum = laneOrder === "reg" ? (idx + 1) : liveRank;
+          el.classList.toggle("r1", liveRank===1);
+          el.classList.toggle("r2", liveRank===2);
+          el.classList.toggle("r3", liveRank===3);
+          el.classList.toggle("done", p.ft!=null);
+          el.style.transform = "translateY("+(idx*step).toFixed(2)+"cqh)";
+          el.style.setProperty("--p", (+p.p||0).toFixed(1));
+          el.children[0].textContent = badgeNum;
+          el.children[1].textContent = p.n;
+          const spInfo = SPR[p.s] || SPR[0];
+          const spEl = el.querySelector(".sp");
+          spEl.textContent = spInfo[0];
+          spEl.classList.toggle("flip", !!spInfo[2]);
+          const tmEl = el.querySelector(".tm");
+          const pcEl = el.querySelector(".pc");
+          if(p.ft!=null){
+            tmEl.hidden = false;
+            tmEl.textContent = fmtTime(p.ft);
+            pcEl.hidden = true;
+          } else {
+            tmEl.hidden = true;
+            pcEl.hidden = false;
+            pcEl.textContent = Math.round(p.p||0)+"%";
+          }
+        });
+        Object.keys(lastLaneEls).forEach(id=>{
+          if(!alive.has(id)){ lastLaneEls[id].remove(); delete lastLaneEls[id]; }
+        });
+      } else {
+        // Реальные горизонтальные дорожки в 1–6 столбцов (50 -> 50 дорожек, 176 -> 176 дорожек!)
+        if(Object.keys(lastLaneEls).length){ lanes.innerHTML = ""; lastLaneEls = {}; }
+        const rows = Math.ceil(n / cols);
+        const gx = cols<=1 ? 0 : cols===2 ? 0.90 : cols===3 ? 0.65 : cols===4 ? 0.48 : 0.36;
+        const gy = rows<=12 ? 0.65 : rows<=20 ? 0.42 : rows<=28 ? 0.28 : rows<=38 ? 0.18 : 0.12;
+        const lwCqw = (effW - (cols - 1) * gx) / cols;
+        const lhCqh = Math.min(12.2, (79.0 - (rows - 1) * gy) / rows);
+        const lwCqh = lwCqw * 16 / 9;
+
+        const fs = Math.max(0.82, Math.min(2.6, Math.min(lhCqh * 0.56, lwCqh * 0.078)));
+        const spSz = Math.max(0.85, Math.min(6.4, lhCqh * 0.84));
+        const pctRk = cols===1 ? "4.2%" : cols===2 ? "6.0%" : cols===3 ? "7.2%" : cols===4 ? "8.2%" : cols===5 ? "8.8%" : "9.5%";
+        const pctNm = cols===1 ? "16.5%" : cols===2 ? "21.5%" : cols===3 ? "24%" : cols===4 ? "25.5%" : cols===5 ? "27.5%" : "28%";
+        const pctVl = cols===1 ? "8.8%" : cols===2 ? "10.5%" : cols===3 ? "10.8%" : cols===4 ? "11.2%" : cols===5 ? "11.6%" : "12.5%";
+
+        multi.style.setProperty("--mcols", cols);
+        multi.style.setProperty("--mrows", rows);
+        multi.style.setProperty("--mgx", gx+"cqw");
+        multi.style.setProperty("--mgy", gy+"cqh");
+        multi.style.setProperty("--mfs", fs.toFixed(2)+"cqh");
+        multi.style.setProperty("--msp", spSz.toFixed(2)+"cqh");
+        multi.style.setProperty("--mrk", pctRk);
+        multi.style.setProperty("--mnm", pctNm);
+        multi.style.setProperty("--mvl", pctVl);
+
+        const alive = new Set();
+        const orderIds = [];
+        const compactTime = cols >= 4 || (showSideQr && cols >= 3);
+        const hideSprite = lhCqh < 0.72; // только если вручную выбрали 1 столбец для ~150-200 человек
+
+        vis.forEach((p, idx)=>{
+          alive.add(p.id);
+          orderIds.push(p.id);
+          let el = lastMultiEls[p.id];
+          if(!el){
+            el = document.createElement("div");
+            el.className = "mlane";
+            el.innerHTML = '<span class="rk"></span><span class="nm"></span><div class="track"><div class="fill"></div><span class="sp"></span></div><span class="vl"></span>';
+            lastMultiEls[p.id] = el;
+            multi.appendChild(el);
+          }
+          const pct = Math.max(0, Math.min(100, +p.p || 0));
+          const liveRank = rankMap[p.id] || (idx + 1);
+          const badgeNum = laneOrder === "reg" ? (idx + 1) : liveRank;
+          el.classList.toggle("r1", liveRank===1);
+          el.classList.toggle("r2", liveRank===2);
+          el.classList.toggle("r3", liveRank===3);
+          el.classList.toggle("done", p.ft!=null);
+          el.classList.toggle("moving", p.ft==null && pct > 0);
+          const pStr = pct.toFixed(1);
+          if(el.dataset.p !== pStr){ el.dataset.p = pStr; el.style.setProperty("--p", pStr); }
+          const rkStr = String(badgeNum);
+          if(el.children[0].textContent !== rkStr) el.children[0].textContent = rkStr;
+          if(el.children[1].textContent !== p.n) el.children[1].textContent = p.n;
+          const spEl = el.children[2].children[1];
+          spEl.hidden = hideSprite;
+          if(!hideSprite){
+            const spInfo = SPR[p.s] || SPR[0];
+            if(spEl.textContent !== spInfo[0]){
+              spEl.textContent = spInfo[0];
+              spEl.classList.toggle("flip", !!spInfo[2]);
+            }
+          }
+          const vStr = p.ft!=null
+            ? (compactTime ? (p.ft/1000).toFixed(1)+"с" : fmtTime(p.ft))
+            : Math.round(pct)+"%";
+          if(el.children[3].textContent !== vStr) el.children[3].textContent = vStr;
+        });
+        Object.keys(lastMultiEls).forEach(id=>{
+          if(!alive.has(id)){ lastMultiEls[id].remove(); delete lastMultiEls[id]; }
+        });
+        const oKey = orderIds.join(",");
+        if(oKey !== lastMultiOrder){
+          lastMultiOrder = oKey;
+          const frag = document.createDocumentFragment();
+          orderIds.forEach(id=>{ if(lastMultiEls[id]) frag.appendChild(lastMultiEls[id]); });
+          multi.appendChild(frag);
         }
-        const pct = Math.max(0, Math.min(100, +p.p || 0));
-        el.classList.toggle("r1", idx===0);
-        el.classList.toggle("r2", idx===1);
-        el.classList.toggle("r3", idx===2);
-        el.classList.toggle("done", p.ft!=null);
-        el.classList.toggle("moving", p.ft==null && pct > 0);
-        const pStr = pct.toFixed(1);
-        if(el.dataset.p !== pStr){ el.dataset.p = pStr; el.style.setProperty("--p", pStr); }
-        const rkStr = String(idx+1);
-        if(el.children[1].textContent !== rkStr) el.children[1].textContent = rkStr;
-        const spInfo = SPR[p.s] || SPR[0];
-        if(el.children[2].textContent !== spInfo[0]){
-          el.children[2].textContent = spInfo[0];
-          el.children[2].classList.toggle("flip", !!spInfo[2]);
-        }
-        if(el.children[3].textContent !== p.n) el.children[3].textContent = p.n;
-        const vStr = p.ft!=null
-          ? (compactTime ? (p.ft/1000).toFixed(1)+"с" : fmtTime(p.ft))
-          : Math.round(pct)+"%";
-        if(el.children[4].textContent !== vStr) el.children[4].textContent = vStr;
-      });
-      Object.keys(lastGridEls).forEach(id=>{
-        if(!alive.has(id)){ lastGridEls[id].remove(); delete lastGridEls[id]; }
-      });
-      const oKey = orderIds.join(",");
-      if(oKey !== lastGridOrder){
-        lastGridOrder = oKey;
-        const frag = document.createDocumentFragment();
-        orderIds.forEach(id=>{ if(lastGridEls[id]) frag.appendChild(lastGridEls[id]); });
-        grid.appendChild(frag);
       }
     }
   }
@@ -1844,6 +1949,8 @@ function initHost(){
     screenMode: "auto",
     qrPolicy: "lobby",
     topN: 0,
+    laneCols: "auto",
+    laneOrder: "rank",
     showPodium: true,
     boardPage: 0,
     autoScroll: true,
@@ -1890,7 +1997,15 @@ function initHost(){
       S.assets.logo = sl;
       if(!S.brand.logoRev) S.brand.logoRev = Date.now();
     }
+    const lcfg = JSON.parse(ls("eg_lanes_v1") || "null");
+    if(lcfg && typeof lcfg === "object"){
+      if(["auto","1","2","3","4","5","6"].includes(lcfg.cols)) S.laneCols = lcfg.cols;
+      if(lcfg.order === "reg" || lcfg.order === "rank") S.laneOrder = lcfg.order;
+    }
   }catch(e){}
+  function saveLanesLocal(){
+    try{ ls("eg_lanes_v1", JSON.stringify({ cols: S.laneCols, order: S.laneOrder })); }catch(e){}
+  }
   function saveBrandLocal(){
     try{ ls("eg_brand_v1", JSON.stringify(S.brand)); }catch(e){}
   }
@@ -2042,6 +2157,8 @@ function initHost(){
       screenMode: S.screenMode,
       qrPolicy: S.qrPolicy,
       topN: S.topN,
+      laneCols: S.laneCols,
+      laneOrder: S.laneOrder,
       showPodium: S.showPodium,
       boardPage: S.boardPage,
       autoScroll: S.autoScroll,
@@ -2083,6 +2200,8 @@ function initHost(){
       screenMode: S.screenMode,
       qrPolicy: S.qrPolicy,
       topN: S.topN,
+      laneCols: S.laneCols,
+      laneOrder: S.laneOrder,
       showPodium: S.showPodium,
       boardPage: S.boardPage,
       autoScroll: S.autoScroll,
@@ -2112,7 +2231,7 @@ function initHost(){
       return { id, n:p.n, s:p.s, p:Math.round(p.p*10)/10, ft:p.ft, o:i };
     }));
     // Компактный массив для экономии трафика на 200 гостях: [id, name, sprite, pct, ft]
-    const all = sorted.map(p=>[p.id, p.n, p.s, p.p, p.ft==null?-1:p.ft]);
+    const all = sorted.map(p=>[p.id, p.n, p.s, p.p, p.ft==null?-1:p.ft, p.o]);
     const ranks = {};
     sorted.forEach((p,i)=>{ if(p.id.startsWith("g_")) ranks[p.id.slice(2)] = i+1; });
     const payload = { total: sorted.length, all, ts: Date.now() };
@@ -2584,6 +2703,10 @@ function initHost(){
   });
   $("qr-policy").onchange = e=>{ S.qrPolicy = e.target.value; pushMeta(true); };
   $("top-n").onchange = e=>{ S.topN = +e.target.value; pushMeta(true); };
+  $("lane-cols").value = S.laneCols;
+  $("lane-order").value = S.laneOrder;
+  $("lane-cols").onchange = e=>{ S.laneCols = e.target.value; saveLanesLocal(); pushMeta(true); };
+  $("lane-order").onchange = e=>{ S.laneOrder = e.target.value; saveLanesLocal(); pushMeta(true); };
   $("btn-prev-pg").onclick = ()=>{
     const pages = Math.max(1, Math.ceil(S.order.length/20));
     S.boardPage = (S.boardPage - 1 + pages) % pages;
@@ -2624,6 +2747,25 @@ function initHost(){
   $("btn-bots4").onclick = ()=>addBots(4);
   $("btn-bots20").onclick = ()=>addBots(20);
   $("btn-bots50").onclick = ()=>addBots(50);
+  $("btn-bots-exact").onclick = ()=>{
+    const raw = parseInt($("bot-exact").value, 10);
+    const target = Math.max(1, Math.min(MAX_PLAYERS, isNaN(raw) ? 1 : raw));
+    $("bot-exact").value = target;
+    if(S.order.length < target){
+      addBots(target - S.order.length);
+    } else if(S.order.length > target){
+      const botIds = S.order.filter(id=>S.players[id] && S.players[id].bot).reverse();
+      let removed = 0;
+      for(const bid of botIds){
+        if(S.order.length <= target) break;
+        delPlayer(bid); removed++;
+      }
+      listKey = ""; pushBoard(true);
+      log("Оставлено участников: "+S.order.length+" (убрано ботов: "+removed+").");
+    } else {
+      log("Уже ровно "+target+" участников (дорожек).");
+    }
+  };
 
   $("btn-clear").onclick = ()=>{
     S.order = []; S.players = {}; S.banned.clear(); S.clearId++;
@@ -2821,7 +2963,7 @@ function initScreen(){
         if(r2.ok){
           const b = await r2.json() || {};
           board = Array.isArray(b.all) ? b.all.map((a,i)=>({
-            id:a[0], n:a[1], s:a[2], p:a[3], ft:(a[4]>=0?a[4]:null), o:i
+            id:a[0], n:a[1], s:a[2], p:a[3], ft:(a[4]>=0?a[4]:null), o:(typeof a[5]==="number"?a[5]:i)
           })) : [];
         }
         drawRemote();
@@ -2848,6 +2990,8 @@ function initScreen(){
       screenMode: meta.screenMode||"auto",
       qrPolicy: meta.qrPolicy||"lobby",
       topN: (typeof meta.topN==="number") ? meta.topN : 0,
+      laneCols: meta.laneCols || "auto",
+      laneOrder: meta.laneOrder === "reg" ? "reg" : "rank",
       showPodium: (meta.showPodium!==false) && (localHidePodiumRace !== (meta.raceId||0)),
       boardPage: meta.boardPage,
       autoScroll: meta.autoScroll!==false,
