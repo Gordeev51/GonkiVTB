@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090e1c">
-<meta name="app-version" content="v8">
+<meta name="app-version" content="v9">
 <meta property="og:title" content="Ёлки-Гонки от Мити Гордеева">
 <meta property="og:description" content="Интерактивная голосовая гонка для мероприятий до 200 участников">
 <title>Ёлки-Гонки от Мити Гордеева</title>
@@ -676,6 +676,29 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
   margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);
   font-size:12px;color:var(--muted);line-height:1.45
 }
+
+/* ---------- Журнал призёров Топ-3 (не стирается при отключении гостей) ---------- */
+.hist-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:2px}
+.hist-item{
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;display:flex;flex-direction:column;gap:6px
+}
+.hist-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px}
+.hist-head b{color:var(--acc);font-size:13.5px}
+.hist-meta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.hist-winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
+.hw-row{
+  display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:9px;
+  background:#141e38;border:1px solid var(--line);font-size:13px;min-width:0
+}
+.hw-row.p1{border-color:rgba(255,204,51,.55);background:rgba(255,204,51,.1)}
+.hw-row.p2{border-color:rgba(220,230,245,.42);background:rgba(220,230,245,.07)}
+.hw-row.p3{border-color:rgba(240,185,138,.45);background:rgba(240,185,138,.08)}
+.hw-rk{font-weight:900;flex-shrink:0;width:24px}
+.hw-em{font-size:18px;flex-shrink:0}
+.hw-nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.hw-tm{font-weight:900;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;font-size:12.5px}
+.hw-tm.pct{color:#dce5ff}
 </style>
 </head>
 <body>
@@ -686,7 +709,7 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
     <div class="auth-logo"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="egbg-auth" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#173a6b"/><stop offset="1" stop-color="#0b4030"/></linearGradient><linearGradient id="egtr-auth" x1="32" y1="18" x2="32" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#5ff0b1"/><stop offset="1" stop-color="#22b578"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#egbg-auth)"/><rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#ffcc33" stroke-opacity="0.5" stroke-width="2"/><path d="M32 6.5l2.3 4.8 5.3.8-3.8 3.7.9 5.3-4.7-2.5-4.7 2.5.9-5.3-3.8-3.7 5.3-.8L32 6.5z" fill="#ffd95e"/><path d="M32 19L20.5 34h7.2L17.5 47.5h29L36.3 34h7.2L32 19z" fill="url(#egtr-auth)"/><path d="M10.5 38.5h11M7.5 44.5h9.5" stroke="#ffcc33" stroke-width="2.6" stroke-linecap="round"/><rect x="15" y="51" width="34" height="4.8" rx="2.4" fill="#ffcc33"/><path d="M21 51h5.6v4.8H21zM32.2 51h5.6v4.8h-5.6zM43.4 51h3.2c1.3 0 2.4 1.1 2.4 2.4s-1.1 2.4-2.4 2.4h-3.2V51z" fill="#0d1528"/></svg></div>
     <h1 class="auth-title">Ёлки-Гонки</h1>
     <div class="auth-author">от Мити Гордеева</div>
-    <div class="auth-role">Пульт ведущего · до 200 участников · v8</div>
+    <div class="auth-role">Пульт ведущего · до 200 участников · v9</div>
     <div class="auth-field">
       <input id="auth-pass" type="password" placeholder="Введите пароль ведущего" autocomplete="current-password" required>
       <button id="auth-eye" class="auth-eye" type="button" title="Показать или скрыть пароль" aria-label="Показать пароль">👁</button>
@@ -710,7 +733,7 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
     <div class="brand-lockup">
       <div class="brand-ico"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="egbg-host" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#173a6b"/><stop offset="1" stop-color="#0b4030"/></linearGradient><linearGradient id="egtr-host" x1="32" y1="18" x2="32" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#5ff0b1"/><stop offset="1" stop-color="#22b578"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#egbg-host)"/><rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#ffcc33" stroke-opacity="0.5" stroke-width="2"/><path d="M32 6.5l2.3 4.8 5.3.8-3.8 3.7.9 5.3-4.7-2.5-4.7 2.5.9-5.3-3.8-3.7 5.3-.8L32 6.5z" fill="#ffd95e"/><path d="M32 19L20.5 34h7.2L17.5 47.5h29L36.3 34h7.2L32 19z" fill="url(#egtr-host)"/><path d="M10.5 38.5h11M7.5 44.5h9.5" stroke="#ffcc33" stroke-width="2.6" stroke-linecap="round"/><rect x="15" y="51" width="34" height="4.8" rx="2.4" fill="#ffcc33"/><path d="M21 51h5.6v4.8H21zM32.2 51h5.6v4.8h-5.6zM43.4 51h3.2c1.3 0 2.4 1.1 2.4 2.4s-1.1 2.4-2.4 2.4h-3.2V51z" fill="#0d1528"/></svg></div>
       <div class="brand-txt">
-        <div class="brand-main">Ёлки-Гонки <span class="brand-tag">· пульт ведущего (до 200) · <b>v8</b></span></div>
+        <div class="brand-main">Ёлки-Гонки <span class="brand-tag">· пульт ведущего (до 200) · <b>v9</b></span></div>
         <div class="brand-sub">от Мити Гордеева</div>
       </div>
     </div>
@@ -804,7 +827,7 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
     <div id="overlay"></div>
 
     <div id="solo-ctrl" hidden>
-      <span class="muted" style="align-self:center;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700">v8</span>
+      <span class="muted" style="align-self:center;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700">v9</span>
       <button id="solo-full" class="secondary">⛶ Полный экран (F)</button>
       <button id="solo-x" class="secondary">✕ Назад к пульту (Esc)</button>
     </div>
@@ -1089,6 +1112,22 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
     </div>
 
     <div class="card wide">
+      <h3>
+        <span>🏆 Зафиксированный журнал призёров (Топ-3)</span>
+        <span class="row">
+          <button id="btn-hist-csv" class="secondary sm" type="button">⬇ Экспорт CSV</button>
+          <button id="btn-hist-clear" class="secondary sm" type="button" title="Очистить журнал (потребуется подтверждение)">Очистить журнал</button>
+        </span>
+      </h3>
+      <div class="muted" style="margin-bottom:8px">
+        Имена, болиды, точное время (или % на момент стопа), фактическое число участников и время финиша каждого заезда сохраняются в браузере (<code>localStorage</code>) и дублируются в Firebase (<code>/rooms/КОМНАТА/history/заезд</code>). Отключение телефонов гостей, «Сброс» и «Очистить всех» их <b>не удаляют</b>.
+      </div>
+      <div id="hist-list" class="hist-list">
+        <div class="muted">Завершённых заездов пока нет — после финиша здесь автоматически зафиксируется тройка призёров.</div>
+      </div>
+    </div>
+
+    <div class="card wide">
       <h3>Подключение гостей с телефонов (QR-код, GitHub Pages, Firebase)</h3>
       <div class="row" style="margin-bottom:8px">
         <input id="db-url" type="url" placeholder="https://...firebasedatabase.app" style="flex:2;min-width:240px">
@@ -1190,7 +1229,7 @@ input[type=color]{width:32px;height:26px;padding:1px;border-radius:6px;border:1p
    Если он совпадает с DEFAULT_DB, QR-ссылка получается ультра-короткой!
    ===================================================================== */
 const DEFAULT_DB = "https://elki-gonki-default-rtdb.europe-west1.firebasedatabase.app";
-const APP_VERSION = "v8";
+const APP_VERSION = "v9";
 const MAX_PLAYERS = 200;
 const BRAND_NAME = "Ёлки-Гонки";
 const BRAND_AUTHOR = "от Мити Гордеева";
@@ -1343,7 +1382,7 @@ function buildJoinLink(){
 }
 function buildScreenLink(){
   const useDb = DB && DB !== DEFAULT_DB ? "&db="+encodeURIComponent(DB) : "";
-  return BASE + "?screen=" + ROOM + "&v=8" + useDb;
+  return BASE + "?screen=" + ROOM + "&v=9" + useDb;
 }
 
 /* ---------- Звуковые эффекты (без внешних файлов) ---------- */
@@ -1382,7 +1421,7 @@ document.addEventListener("pointerdown", ()=>Sfx.unlock(), {passive:true});
 
 /* ---------- Локальный канал + Firebase REST (работает с 200 гостями без лимита SSE!) ---------- */
 let bc = null;
-try{ bc = new BroadcastChannel("elki-gonki-v8-"+ROOM); }catch(e){}
+try{ bc = new BroadcastChannel("elki-gonki-v9-"+ROOM); }catch(e){}
 function fb(method, path, data){
   const url = DB + path + ".json";
   const opt = { method, cache: "no-store" };
@@ -2291,13 +2330,88 @@ function initHost(){
     pushMeta(true);
     pushBoard(true);
   }
+  const HIST_KEY = "eg_winners_history_v1";
+  function loadWinnersHistory(){
+    try{
+      const arr = JSON.parse(ls(HIST_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveWinnersHistory(arr){
+    try{ ls(HIST_KEY, JSON.stringify(arr.slice(0, 100))); }catch(e){}
+  }
+  function renderWinnersHistory(){
+    const box = $("hist-list");
+    if(!box) return;
+    const arr = loadWinnersHistory();
+    if(!arr.length){
+      box.innerHTML = '<div class="muted">Завершённых заездов пока нет — после финиша здесь автоматически зафиксируется тройка призёров.</div>';
+      return;
+    }
+    const medals = ["🥇","🥈","🥉"];
+    box.innerHTML = arr.map(rec=>{
+      const ws = Array.isArray(rec.winners) ? rec.winners : [];
+      const wHtml = ws.map((w, i)=>{
+        const spInfo = SPR[w.s] || SPR[0];
+        const hasFt = w.ft != null && isFinite(w.ft) && w.ft >= 0;
+        const val = hasFt ? fmtTime(w.ft) : (Math.round(w.p || 0) + "%");
+        return '<div class="hw-row p'+(i+1)+'">'
+          + '<span class="hw-rk">'+(medals[i] || ("#"+(i+1)))+'</span>'
+          + '<span class="hw-em" title="'+esc(spInfo[1])+'">'+spInfo[0]+'</span>'
+          + '<span class="hw-nm">'+esc(w.n || "Гость")+'</span>'
+          + '<span class="hw-tm'+(hasFt?"":" pct")+'">'+val+'</span>'
+          + '</div>';
+      }).join("");
+      return '<div class="hist-item">'
+        + '<div class="hist-head">'
+        + '<b>Заезд #'+esc(rec.raceId)+' · Комната '+esc(rec.room || ROOM)+'</b>'
+        + '<span class="hist-meta">Участников: '+esc(rec.total)+' · '+esc(rec.date || "")+' '+esc(rec.at || "")+'</span>'
+        + '</div>'
+        + '<div class="hist-winners">'+wHtml+'</div>'
+        + '</div>';
+    }).join("");
+  }
+  function recordWinnersTop3(){
+    const allSorted = sortPlayers(S.order.map((id, i)=>{
+      const p = S.players[id];
+      return { id, n: p.n, s: p.s, p: Math.round(p.p * 10) / 10, ft: p.ft, o: i };
+    }));
+    if(!allSorted.length) return;
+    const nowD = new Date();
+    const record = {
+      id: ROOM + "-" + S.raceId + "-" + nowD.getTime(),
+      raceId: S.raceId,
+      room: ROOM,
+      total: allSorted.length,
+      date: nowD.toLocaleDateString("ru-RU"),
+      at: nowD.toLocaleTimeString("ru-RU"),
+      ts: nowD.getTime(),
+      winners: allSorted.slice(0, 3).map((p, idx)=>({
+        rank: idx + 1,
+        n: p.n,
+        s: p.s,
+        spName: (SPR[p.s] || SPR[0])[1],
+        p: p.p,
+        ft: p.ft
+      }))
+    };
+    const arr = loadWinnersHistory();
+    arr.unshift(record);
+    saveWinnersHistory(arr);
+    renderWinnersHistory();
+    if(DB){
+      fb("PUT", "/rooms/" + ROOM + "/history/" + record.id, record).catch(()=>{});
+    }
+  }
+
   function finishRace(){
     if(S.status==="finished") return;
     S.status = "finished";
     if(S.goAt && Date.now()>S.goAt) S.elapsedMs = Math.min(S.duration*1000, Date.now()-S.goAt);
     S.left = 0;
+    recordWinnersTop3();
     Sfx.finish();
-    log("Финиш! Итоги на 2-м экране.");
+    log("Финиш! Призёры Топ-3 зафиксированы в журнале.");
     pushMeta(true);
     pushBoard(true);
   }
@@ -3007,7 +3121,7 @@ function initHost(){
     ls("eg_room", ROOM);
     S.order = []; S.players = {}; S.banned.clear(); S.clearId++;
     lastMetaJs = ""; lastBoardJs = "";
-    try{ if(bc) bc.close(); bc = new BroadcastChannel("elki-gonki-v8-"+ROOM); }catch(e){}
+    try{ if(bc) bc.close(); bc = new BroadcastChannel("elki-gonki-v9-"+ROOM); }catch(e){}
     refreshLinks();
     if(DB){ schedulePoll(150); ["bg1","bg2","race","logo"].forEach(k=>{ if(S.assets[k]) uploadAssetCloud(k, S.assets[k], null); }); pushMeta(true); pushBoard(true); }
     log("Создана новая комната "+ROOM+". Отправьте гостям новый QR!");
@@ -3029,6 +3143,45 @@ function initHost(){
 
   if(bc) bc.onmessage = e=>{ if(!e.data) return; if(e.data.t==="hello"){ sendAssetsLocal(); sendLocal(buildView()); } else if(e.data.t==="hidePodium" && onTogglePodium) onTogglePodium(false); };
 
+  if($("btn-hist-csv")){
+    $("btn-hist-csv").onclick = ()=>{
+      const arr = loadWinnersHistory();
+      if(!arr.length){ log("Журнал призёров пуст."); return; }
+      const rows = [["Дата","Время","Комната","Заезд","Участников","Место","Имя","Болид","Время финиша (сек)","Прогресс %"]];
+      arr.forEach(rec=>{
+        (rec.winners || []).forEach((w, i)=>{
+          const hasFt = w.ft != null && isFinite(w.ft) && w.ft >= 0;
+          rows.push([
+            rec.date || "",
+            rec.at || "",
+            rec.room || "",
+            rec.raceId || "",
+            rec.total || 0,
+            i + 1,
+            '"' + String(w.n || "").replace(/"/g, '""') + '"',
+            '"' + String(w.spName || (SPR[w.s] || SPR[0])[1]).replace(/"/g, '""') + '"',
+            hasFt ? (w.ft / 1000).toFixed(2) : "",
+            Math.round((w.p || 0) * 10) / 10
+          ]);
+        });
+      });
+      const csv = "\uFEFF" + rows.map(r=>r.join(";")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+      a.download = "prizery-top3-" + ROOM + ".csv";
+      a.click();
+      log("Журнал призёров (Топ-3) выгружен в CSV.");
+    };
+  }
+  if($("btn-hist-clear")){
+    $("btn-hist-clear").onclick = ()=>{
+      if(!confirm("Точно очистить весь локальный журнал призёров Топ-3? Это действие нельзя отменить.")) return;
+      saveWinnersHistory([]);
+      renderWinnersHistory();
+      log("Локальный журнал призёров очищен.");
+    };
+  }
+  renderWinnersHistory();
   refreshLinks();
   if(DB){ schedulePoll(200); }
   setInterval(tick, 100);
